@@ -3,19 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Astrolívia — Tarot & Conselhos</title>
+  <title>Astrolívia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #0c0814;
-      --surface: rgba(27, 20, 42, 0.78);
-      --surface-hover: rgba(38, 28, 58, 0.92);
+      --surface: rgba(27, 20, 42, 0.8);
+      --surface-solid: #1b142a;
+      --surface-hover: rgba(38, 28, 58, 0.94);
       --text: #f5f0fc;
       --muted: #b6a9cc;
       --gold: #e6be72;
       --gold-bright: #ffe1a3;
       --gold-soft: rgba(230, 190, 114, 0.14);
       --accent: #9b6dff;
-      --border: rgba(255, 255, 255, 0.09);
+      --success: #5cd69c;
+      --border: rgba(255, 255, 255, 0.1);
       --radius: 18px;
     }
 
@@ -36,45 +41,54 @@
       position: relative;
     }
 
-    /* Cursor personalizado (somente dispositivos com mouse fino) */
+    /* Cursor Otimizado com GPU (translate3d) */
     @media (pointer: fine) {
-      body, a, button {
+      body, a, button, input, textarea, summary {
         cursor: none;
       }
 
-      .cursor-dot {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 8px;
-        height: 8px;
-        background: var(--gold-bright);
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: 9999;
-        transform: translate(-50%, -50%);
-        box-shadow: 0 0 10px var(--gold), 0 0 20px rgba(230, 190, 114, 0.7);
-        transition: width 0.2s ease, height 0.2s ease, background 0.2s ease;
-      }
-
+      .cursor-dot,
       .cursor-ring {
         position: fixed;
         top: 0;
         left: 0;
+        pointer-events: none;
+        border-radius: 50%;
+        will-change: transform;
+        opacity: 0;
+        transition: opacity 0.2s ease, width 0.2s ease, height 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      }
+
+      .cursor-dot {
+        width: 8px;
+        height: 8px;
+        margin-left: -4px;
+        margin-top: -4px;
+        background: var(--gold-bright);
+        z-index: 10002;
+        box-shadow: 0 0 10px var(--gold);
+      }
+
+      .cursor-ring {
         width: 34px;
         height: 34px;
+        margin-left: -17px;
+        margin-top: -17px;
         border: 1.5px solid rgba(230, 190, 114, 0.65);
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: 9998;
-        transform: translate(-50%, -50%);
         background: radial-gradient(circle, rgba(230, 190, 114, 0.12), transparent 70%);
-        transition: width 0.25s ease, height 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+        z-index: 10001;
+      }
+
+      .cursor-visible .cursor-dot,
+      .cursor-visible .cursor-ring {
+        opacity: 1;
       }
 
       .cursor-ring.is-hovering {
-        width: 52px;
-        height: 52px;
+        width: 48px;
+        height: 48px;
+        margin-left: -24px;
+        margin-top: -24px;
         border-color: var(--gold-bright);
         background: radial-gradient(circle, rgba(155, 109, 255, 0.24), transparent 70%);
       }
@@ -82,40 +96,45 @@
       .cursor-dot.is-hovering {
         width: 5px;
         height: 5px;
+        margin-left: -2.5px;
+        margin-top: -2.5px;
         background: #fff;
       }
     }
 
     @media (pointer: coarse) {
       .cursor-dot,
-      .cursor-ring {
-        display: none;
+      .cursor-ring,
+      .cursor-sparkle {
+        display: none !important;
       }
     }
 
-    /* Partículas do rastro do cursor */
     .cursor-sparkle {
       position: fixed;
+      top: 0;
+      left: 0;
       pointer-events: none;
-      z-index: 9997;
+      z-index: 10000;
       color: var(--gold-bright);
       font-size: 10px;
       user-select: none;
-      animation: sparkleFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
+      animation: sparkleFade 0.65s ease-out forwards;
     }
 
     @keyframes sparkleFade {
       0% {
-        opacity: 0.95;
-        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        opacity: 0.9;
+        transform: translate3d(var(--x), var(--y), 0) scale(1);
       }
       100% {
         opacity: 0;
-        transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 14px))) scale(0.2) rotate(90deg);
+        transform: translate3d(calc(var(--x) + var(--dx)), calc(var(--y) + var(--dy)), 0) scale(0.2);
       }
     }
 
-    /* Camada de estrelas cintilantes no fundo */
+    /* Fundo estrelado */
     .stars-layer {
       position: fixed;
       inset: 0;
@@ -134,15 +153,8 @@
     }
 
     @keyframes twinkle {
-      0%, 100% {
-        opacity: 0.15;
-        transform: scale(0.85);
-      }
-      50% {
-        opacity: 0.85;
-        transform: scale(1.25);
-        box-shadow: 0 0 8px rgba(230, 190, 114, 0.6);
-      }
+      0%, 100% { opacity: 0.15; transform: scale(0.85); }
+      50% { opacity: 0.85; transform: scale(1.25); }
     }
 
     .container {
@@ -152,22 +164,16 @@
       z-index: 1;
     }
 
-    /* Animação de entrada do cabeçalho */
+    /* Cabeçalho */
     header {
       text-align: center;
-      margin-bottom: 30px;
-      animation: fadeDown 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+      margin-bottom: 28px;
+      animation: fadeDown 0.7s ease both;
     }
 
     @keyframes fadeDown {
-      from {
-        opacity: 0;
-        transform: translateY(-16px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(-14px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .celestial-icon {
@@ -181,34 +187,22 @@
       border: 1px solid rgba(230, 190, 114, 0.35);
       color: var(--gold);
       font-size: 1.35rem;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       animation: floatSlow 4.5s ease-in-out infinite;
     }
 
     @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
+      0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-5px); }
     }
 
-    .badge {
-      display: inline-block;
-      font-size: 0.76rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold);
-      background: var(--gold-soft);
-      border: 1px solid rgba(230, 190, 114, 0.3);
-      padding: 6px 15px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
     h1 {
-      font-size: clamp(2.1rem, 5vw, 3rem);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(2.3rem, 5.5vw, 3.35rem);
       font-weight: 600;
-      letter-spacing: -0.02em;
+      letter-spacing: 0.08em;
       margin-bottom: 10px;
-      background: linear-gradient(120deg, #ffffff 25%, var(--gold-bright) 55%, #d6c3f7 85%);
+      background: linear-gradient(120deg, #ffffff 22%, var(--gold-bright) 52%, #d6c3f7 88%);
       background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -238,7 +232,6 @@
       border: 1px solid rgba(230, 190, 114, 0.25);
       padding: 8px 18px;
       border-radius: 999px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
     }
 
     .pulse-dot {
@@ -255,25 +248,89 @@
       100% { box-shadow: 0 0 0 0 rgba(230, 190, 114, 0); }
     }
 
-    /* Filtros de Categoria */
+    /* Bloco Conselho Rápido */
+    .oracle-box {
+      background: linear-gradient(135deg, rgba(34, 24, 54, 0.85), rgba(22, 16, 36, 0.9));
+      border: 1px solid rgba(230, 190, 114, 0.28);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 28px;
+      text-align: center;
+      animation: fadeDown 0.7s ease 0.08s both;
+    }
+
+    .oracle-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .oracle-title {
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .btn-oracle {
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      border: 1px solid rgba(230, 190, 114, 0.45);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-oracle:hover {
+      background: rgba(230, 190, 114, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .oracle-result {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: none;
+      animation: fadeDown 0.4s ease both;
+    }
+
+    .oracle-result.show {
+      display: block;
+    }
+
+    .oracle-card-name {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .oracle-card-msg {
+      color: #e4ddf0;
+      font-size: 0.92rem;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    /* Filtros */
     .tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       justify-content: center;
-      margin-bottom: 30px;
-      animation: fadeDown 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+      margin-bottom: 28px;
     }
 
     .tab-btn {
       background: var(--surface);
-      backdrop-filter: blur(8px);
       color: var(--muted);
       border: 1px solid var(--border);
       padding: 9px 17px;
       border-radius: 12px;
       font-size: 0.9rem;
-      transition: transform 0.2s ease, background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
     }
 
     .tab-btn:hover {
@@ -309,37 +366,39 @@
       position: relative;
       overflow: hidden;
       opacity: 0;
-      transform: translateY(18px) scale(0.98);
-      animation: cardReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      animation-delay: calc(var(--index, 0) * 70ms);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+      transform: translateY(16px);
+      animation: cardReveal 0.5s ease forwards;
+      animation-delay: calc(var(--index, 0) * 60ms);
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .card.featured {
+      border-color: rgba(230, 190, 114, 0.42);
+      box-shadow: 0 8px 28px rgba(230, 190, 114, 0.08);
     }
 
     @keyframes cardReveal {
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at top right, rgba(230, 190, 114, 0.14), transparent 60%);
-      opacity: 0;
-      transition: opacity 0.35s ease;
-      pointer-events: none;
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .card:hover {
-      transform: translateY(-6px);
-      border-color: rgba(230, 190, 114, 0.45);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4), 0 0 24px rgba(155, 109, 255, 0.12);
+      transform: translateY(-5px);
+      border-color: rgba(230, 190, 114, 0.55);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
     }
 
-    .card:hover::before {
-      opacity: 1;
+    .popular-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #161021;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
     }
 
     .card-top {
@@ -379,11 +438,9 @@
       margin-bottom: 20px;
     }
 
-    /* Botão com efeito de reflexo deslizante */
     .btn-order {
-      display: block;
-      text-align: center;
-      text-decoration: none;
+      width: 100%;
+      border: none;
       background: linear-gradient(135deg, var(--gold) 0%, #d4a652 100%);
       color: #161021;
       font-weight: 700;
@@ -395,50 +452,298 @@
       transition: transform 0.2s ease, box-shadow 0.25s ease;
     }
 
-    .btn-order::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -120%;
-      width: 60%;
-      height: 100%;
-      background: linear-gradient(
-        120deg,
-        transparent,
-        rgba(255, 255, 255, 0.55),
-        transparent
-      );
-      transition: left 0.55s ease;
-    }
-
     .btn-order:hover {
       transform: scale(1.02);
       box-shadow: 0 6px 20px rgba(230, 190, 114, 0.35);
     }
 
-    .btn-order:hover::after {
-      left: 140%;
+    /* Seção Pix + FAQ */
+    .extra-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+      margin-top: 38px;
     }
 
-    .btn-order:active {
-      transform: scale(0.98);
-    }
-
-    /* Rodapé */
-    footer {
-      margin-top: 44px;
-      padding: 20px 22px;
-      background: rgba(25, 19, 38, 0.72);
-      backdrop-filter: blur(8px);
+    .panel {
+      background: rgba(25, 19, 38, 0.78);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      font-size: 0.86rem;
-      color: var(--muted);
-      animation: fadeDown 0.8s ease 0.25s both;
+      padding: 22px;
     }
 
-    footer strong {
+    .panel h3 {
+      font-size: 1.05rem;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .pix-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(12, 8, 20, 0.7);
+      border: 1px solid rgba(230, 190, 114, 0.25);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin: 12px 0;
+    }
+
+    .pix-key {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
       color: var(--text);
+      overflow-x: auto;
+    }
+
+    .btn-copy {
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      border: 1px solid rgba(230, 190, 114, 0.4);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.2s ease;
+    }
+
+    .btn-copy.copied {
+      background: rgba(92, 214, 156, 0.2);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    details {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+
+    details:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    summary {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      color: var(--gold);
+      font-size: 1.1rem;
+      transition: transform 0.2s ease;
+    }
+
+    details[open] summary::after {
+      transform: rotate(45deg);
+    }
+
+    details p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* Modal de Agendamento */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 5, 15, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.25s ease both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal {
+      background: var(--surface-solid);
+      border: 1px solid rgba(230, 190, 114, 0.35);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      color: var(--gold-bright);
+    }
+
+    .modal-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .btn-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    /* Mini Calendário */
+    .cal-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .cal-month {
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-transform: capitalize;
+      color: var(--gold);
+    }
+
+    .cal-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekday {
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 7px 0;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      transition: 0.15s ease;
+    }
+
+    .cal-day:hover:not(:disabled) {
+      border-color: var(--gold);
+    }
+
+    .cal-day.selected {
+      background: var(--gold);
+      color: #161021;
+      font-weight: 700;
+    }
+
+    .cal-day:disabled {
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    /* Grade de Horários */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .slot-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 4px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      transition: 0.15s ease;
+    }
+
+    .slot-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .slot-btn.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      background: rgba(12, 8, 20, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      resize: vertical;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -447,31 +752,23 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
-      .card {
-        opacity: 1;
-        transform: none;
-      }
-      .cursor-dot, .cursor-ring, .cursor-sparkle {
-        display: none !important;
-      }
-      body, a, button {
-        cursor: auto !important;
-      }
+      .card { opacity: 1; transform: none; }
+      .cursor-dot, .cursor-ring, .cursor-sparkle { display: none !important; }
+      body, a, button, input, textarea, summary { cursor: auto !important; }
     }
   </style>
 </head>
 <body>
-  <!-- Cursor mágico -->
+  <!-- Cursor Otimizado -->
   <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
   <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
 
-  <!-- Fundo estrelado gerado via JS -->
+  <!-- Fundo Estrelado -->
   <div class="stars-layer" id="starsLayer" aria-hidden="true"></div>
 
   <div class="container">
     <header>
       <div class="celestial-icon" aria-hidden="true">✦</div><br />
-      <span class="badge">Tarot • Conselhos • Clareza</span>
       <h1>Astrolívia</h1>
       <p class="subtitle">
         Escolha a leitura que conversa com o seu momento atual. Consultas éticas, acolhedoras e diretas ao ponto.
@@ -482,7 +779,19 @@
       </span>
     </header>
 
-    <!-- Categorias -->
+    <!-- Conselho Rápido Interativo -->
+    <section class="oracle-box" aria-label="Conselho rápido do dia">
+      <div class="oracle-header">
+        <span class="oracle-title">Precisa de uma mensagem agora?</span>
+        <button type="button" class="btn-oracle" id="btnOracle">✦ Tirar Conselho Rápido</button>
+      </div>
+      <div class="oracle-result" id="oracleResult">
+        <div class="oracle-card-name" id="oracleCardName"></div>
+        <p class="oracle-card-msg" id="oracleCardMsg"></p>
+      </div>
+    </section>
+
+    <!-- Filtros -->
     <nav class="tabs" aria-label="Categorias">
       <button type="button" class="tab-btn active" data-category="todas">Todas</button>
       <button type="button" class="tab-btn" data-category="amor">Amor e Relacionamentos</button>
@@ -490,19 +799,99 @@
       <button type="button" class="tab-btn" data-category="pacotes">Pacotes Completos</button>
     </nav>
 
-    <!-- Cards gerados via JS -->
+    <!-- Grade de Leituras -->
     <main class="menu-grid" id="menuGrid"></main>
 
+    <!-- Chave Pix Copiável + FAQ -->
+    <section class="extra-grid">
+      <div class="panel">
+        <h3>Pagamento via Pix</h3>
+        <p style="font-size: 0.88rem; color: var(--muted);">
+          O envio dos áudios e das fotos das cartas é confirmado mediante comprovante no WhatsApp.
+        </p>
+        <div class="pix-box">
+          <span class="pix-key" id="pixKeyText">astrolivia@pix.com.br</span>
+          <button type="button" class="btn-copy" id="btnCopyPix">Copiar Pix</button>
+        </div>
+        <p style="font-size: 0.82rem; color: var(--muted);">
+          Favorecido: <strong>Astrolívia</strong>
+        </p>
+      </div>
+
+      <div class="panel">
+        <h3>Dúvidas Frequentes</h3>
+        <details>
+          <summary>Preciso estar online na hora marcada?</summary>
+          <p>Não. No horário agendado a Astrolívia realiza a tiragem, fotografa as cartas e envia os áudios detalhados no seu WhatsApp para você ouvir com calma.</p>
+        </details>
+        <details>
+          <summary>Quais dados preciso enviar?</summary>
+          <p>Seu nome completo, data de nascimento e a pergunta ou situação que deseja avaliar (e das pessoas envolvidas, se houver).</p>
+        </details>
+        <details>
+          <summary>Posso tirar dúvidas após ouvir os áudios?</summary>
+          <p>Sim, você pode pedir esclarecimentos sobre o que saiu nas cartas dentro da mesma leitura.</p>
+        </details>
+      </div>
+    </section>
+
     <footer>
-      <p>
-        <strong>Como funciona:</strong> Ao clicar em <em>Agendar com a Astrolívia</em>, o WhatsApp abre com a sua opção selecionada. O envio dos áudios e das fotos das cartas é realizado após a confirmação do pagamento. Tarot é ferramenta de reflexão e orientação — decisões finais são sempre suas.
-      </p>
+      Tarot é ferramenta de reflexão e orientação — decisões finais são sempre suas.
     </footer>
   </div>
 
+  <!-- Modal de Agendamento: Calendário + Horário + Pergunta + Pix -->
+  <div class="modal-backdrop" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="modalTitle">Agendar Leitura</h2>
+          <p class="modal-sub" id="modalSub"></p>
+        </div>
+        <button type="button" class="btn-close" id="btnCloseModal" aria-label="Fechar">×</button>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">1. Escolha o dia:</span>
+        <div class="cal-nav">
+          <button type="button" class="cal-btn" id="prevMonth">‹</button>
+          <span class="cal-month" id="calMonthLabel"></span>
+          <button type="button" class="cal-btn" id="nextMonth">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">2. Escolha o horário para envio:</span>
+        <div class="slots-grid" id="slotsGrid"></div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="userName">3. Seu nome:</label>
+        <input type="text" id="userName" placeholder="Ex.: Mariana Silva" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="userQuestion">4. Sua pergunta ou contexto (opcional):</label>
+        <textarea id="userQuestion" rows="3" placeholder="Escreva aqui sua dúvida principal para agilizar o atendimento..."></textarea>
+      </div>
+
+      <div class="pix-box" style="margin-bottom: 16px;">
+        <span class="pix-key" style="font-size: 0.82rem;">Pix: <strong id="modalPixKey">astrolivia@pix.com.br</strong></span>
+        <button type="button" class="btn-copy" id="btnCopyPixModal">Copiar Pix</button>
+      </div>
+
+      <button type="button" class="btn-order" id="btnConfirmWhatsApp">
+        Enviar Agendamento no WhatsApp
+      </button>
+    </div>
+  </div>
+
   <script>
-    // Troque pelo número da Astrolívia com DDI + DDD (ex: 5579999999999)
+    // Configurações principais — personalize aqui
     const WHATSAPP_NUMBER = "5579999999999";
+    const PIX_KEY = "astrolivia@pix.com.br";
+    const AVAILABLE_SLOTS = ["09:00", "10:30", "14:00", "15:30", "17:00", "19:00", "20:30"];
 
     const readings = [
       {
@@ -511,6 +900,7 @@
         category: "caminhos",
         price: "R$ 35",
         duration: "1 pergunta • áudio + foto",
+        featured: false,
         description: "Resposta direta e conselho prático para uma dúvida específica do dia a dia."
       },
       {
@@ -519,6 +909,7 @@
         category: "amor",
         price: "R$ 65",
         duration: "Leitura completa • áudios + fotos",
+        featured: true,
         description: "O que você sente, o que a outra pessoa mostra/esconde e qual a tendência real do vínculo."
       },
       {
@@ -527,6 +918,7 @@
         category: "caminhos",
         price: "R$ 75",
         duration: "Leitura comparativa • áudios + fotos",
+        featured: false,
         description: "Compare dois caminhos possíveis (ex.: ficar ou sair, aceitar ou recusar) e veja os desdobramentos."
       },
       {
@@ -535,6 +927,7 @@
         category: "amor",
         price: "R$ 80",
         duration: "Leitura aprofundada • áudios + fotos",
+        featured: false,
         description: "Leitura focada em situações indefinidas, ex-parceiros ou disputas de atenção com clareza emocional."
       },
       {
@@ -543,6 +936,7 @@
         category: "pacotes",
         price: "R$ 130",
         duration: "Panorama geral • áudios + fotos",
+        featured: true,
         description: "Panorama amplo de amor, trabalho, finanças e energia do momento, com espaço para perguntas."
       },
       {
@@ -551,40 +945,74 @@
         category: "pacotes",
         price: "R$ 110",
         duration: "Previsão 3 meses • áudios + fotos",
+        featured: false,
         description: "Foco nos próximos 3 meses: oportunidades, pontos de atenção e postura recomendada para cada fase."
       }
     ];
 
-    let selectedCategory = "todas";
+    const oracleCards = [
+      { name: "A Estrela", msg: "Confie no tempo de cura e alinhamento. O que é genuíno encontra caminho sem precisar ser forçado." },
+      { name: "O Eremita", msg: "Dê um passo para trás do barulho externo. A resposta que você procura já está na sua própria intuição." },
+      { name: "A Roda da Fortuna", msg: "Um ciclo está girando a seu favor. Esteja aberta(o) para mudar de rota quando o sinal aparecer." },
+      { name: "A Força", msg: "Firmeza não precisa de pressa nem dureza. Conduza a situação com calma e domínio emocional." },
+      { name: "O Sol", msg: "Clareza chegando sobre algo que parecia confuso. Verdades vêm à tona para trazer leveza." },
+      { name: "A Temperança", msg: "Equilibre razão e sentimento antes de decidir. O meio-termo hoje evita arrependimentos amanhã." }
+    ];
 
+    document.getElementById("pixKeyText").textContent = PIX_KEY;
+    document.getElementById("modalPixKey").textContent = PIX_KEY;
+
+    (function createStars() {
+      const layer = document.getElementById("starsLayer");
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 32; i++) {
+        const s = document.createElement("span");
+        s.className = "star";
+        const size = (Math.random() * 2 + 1).toFixed(1);
+        s.style.width = `${size}px`;
+        s.style.height = `${size}px`;
+        s.style.top = `${(Math.random() * 100).toFixed(1)}%`;
+        s.style.left = `${(Math.random() * 100).toFixed(1)}%`;
+        s.style.setProperty("--duration", `${(Math.random() * 4 + 3).toFixed(1)}s`);
+        s.style.setProperty("--delay", `${(Math.random() * 5).toFixed(1)}s`);
+        frag.appendChild(s);
+      }
+      layer.appendChild(frag);
+    })();
+
+    document.getElementById("btnOracle").addEventListener("click", () => {
+      const pick = oracleCards[Math.floor(Math.random() * oracleCards.length)];
+      const box = document.getElementById("oracleResult");
+      document.getElementById("oracleCardName").textContent = `Arcano: ${pick.name}`;
+      document.getElementById("oracleCardMsg").textContent = pick.msg;
+      box.classList.remove("show");
+      void box.offsetWidth;
+      box.classList.add("show");
+    });
+
+    function setupCopyButton(btnId) {
+      const btn = document.getElementById(btnId);
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(PIX_KEY);
+          const original = btn.textContent;
+          btn.textContent = "Pix copiado!";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = original;
+            btn.classList.remove("copied");
+          }, 2000);
+        } catch {
+          alert(`Chave Pix: ${PIX_KEY}`);
+        }
+      });
+    }
+    setupCopyButton("btnCopyPix");
+    setupCopyButton("btnCopyPixModal");
+
+    let selectedCategory = "todas";
     const grid = document.getElementById("menuGrid");
     const tabButtons = document.querySelectorAll(".tab-btn");
-
-    // Gera estrelas sutis no fundo
-    function createStars(count = 36) {
-      const layer = document.getElementById("starsLayer");
-      const fragment = document.createDocumentFragment();
-
-      for (let i = 0; i < count; i++) {
-        const star = document.createElement("span");
-        star.className = "star";
-        const size = (Math.random() * 2.2 + 1).toFixed(1);
-        star.style.width = `${size}px`;
-        star.style.height = `${size}px`;
-        star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
-        star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
-        star.style.setProperty("--duration", `${(Math.random() * 4 + 3).toFixed(1)}s`);
-        star.style.setProperty("--delay", `${(Math.random() * 5).toFixed(1)}s`);
-        fragment.appendChild(star);
-      }
-
-      layer.appendChild(fragment);
-    }
-
-    function buildWhatsAppLink(readingTitle, price) {
-      const text = `Olá, Astrolívia! Gostaria de agendar "${readingTitle}" (${price}).`;
-      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
-    }
 
     function renderMenu() {
       const filtered =
@@ -595,8 +1023,9 @@
       grid.innerHTML = filtered
         .map(
           (item, index) => `
-          <article class="card" style="--index: ${index}">
+          <article class="card ${item.featured ? "featured" : ""}" style="--index: ${index}">
             <div>
+              ${item.featured ? `<span class="popular-tag">★ Mais procurada</span>` : ""}
               <div class="card-top">
                 <h2 class="card-title">${item.title}</h2>
                 <span class="price">${item.price}</span>
@@ -604,18 +1033,17 @@
               <p class="meta">${item.duration}</p>
               <p class="card-desc">${item.description}</p>
             </div>
-            <a
-              class="btn-order"
-              href="${buildWhatsAppLink(item.title, item.price)}"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <button type="button" class="btn-order" data-id="${item.id}">
               Agendar com a Astrolívia
-            </a>
+            </button>
           </article>
         `
         )
         .join("");
+
+      grid.querySelectorAll(".btn-order").forEach((btn) => {
+        btn.addEventListener("click", () => openBookingModal(btn.dataset.id));
+      });
     }
 
     tabButtons.forEach((btn) => {
@@ -627,8 +1055,146 @@
       });
     });
 
-    // Animação do cursor do mouse com aura suave e rastro estelar
-    function initMagicCursor() {
+    const modal = document.getElementById("bookingModal");
+    const calGrid = document.getElementById("calGrid");
+    const calMonthLabel = document.getElementById("calMonthLabel");
+    const slotsGrid = document.getElementById("slotsGrid");
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let viewYear = today.getFullYear();
+    let viewMonth = today.getMonth();
+    let selectedDate = new Date(today);
+    let selectedSlot = AVAILABLE_SLOTS[0];
+    let currentReading = readings[0];
+
+    function formatDateBR(date) {
+      return date.toLocaleDateString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
+    }
+
+    function renderCalendar() {
+      const monthName = new Date(viewYear, viewMonth, 1).toLocaleDateString("pt-BR", {
+        month: "long",
+        year: "numeric"
+      });
+      calMonthLabel.textContent = monthName;
+
+      const weekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+      let html = weekdays.map((d) => `<span class="cal-weekday">${d}</span>`).join("");
+
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        html += `<span></span>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const cellDate = new Date(viewYear, viewMonth, day);
+        const isPast = cellDate < today;
+        const isSunday = cellDate.getDay() === 0;
+        const isSelected = cellDate.getTime() === selectedDate.getTime();
+
+        html += `
+          <button
+            type="button"
+            class="cal-day ${isSelected ? "selected" : ""}"
+            data-day="${day}"
+            ${isPast || isSunday ? "disabled" : ""}
+          >${day}</button>
+        `;
+      }
+
+      calGrid.innerHTML = html;
+
+      calGrid.querySelectorAll(".cal-day:not(:disabled)").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedDate = new Date(viewYear, viewMonth, Number(btn.dataset.day));
+          renderCalendar();
+        });
+      });
+    }
+
+    function renderSlots() {
+      slotsGrid.innerHTML = AVAILABLE_SLOTS.map(
+        (slot) => `
+        <button
+          type="button"
+          class="slot-btn ${slot === selectedSlot ? "selected" : ""}"
+          data-slot="${slot}"
+        >${slot}</button>
+      `
+      ).join("");
+
+      slotsGrid.querySelectorAll(".slot-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedSlot = btn.dataset.slot;
+          renderSlots();
+        });
+      });
+    }
+
+    function openBookingModal(readingId) {
+      currentReading = readings.find((r) => r.id === readingId) || readings[0];
+      document.getElementById("modalTitle").textContent = currentReading.title;
+      document.getElementById("modalSub").textContent = `${currentReading.price} • ${currentReading.duration}`;
+
+      if (selectedDate.getDay() === 0) {
+        selectedDate.setDate(selectedDate.getDate() + 1);
+      }
+
+      renderCalendar();
+      renderSlots();
+      modal.classList.add("open");
+    }
+
+    document.getElementById("btnCloseModal").addEventListener("click", () => {
+      modal.classList.remove("open");
+    });
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+
+    document.getElementById("prevMonth").addEventListener("click", () => {
+      if (viewYear === today.getFullYear() && viewMonth === today.getMonth()) return;
+      viewMonth--;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear--;
+      }
+      renderCalendar();
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", () => {
+      viewMonth++;
+      if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear++;
+      }
+      renderCalendar();
+    });
+
+    document.getElementById("btnConfirmWhatsApp").addEventListener("click", () => {
+      const name = document.getElementById("userName").value.trim();
+      const question = document.getElementById("userQuestion").value.trim();
+
+      let message = `Olá, Astrolívia! Gostaria de agendar:\n`;
+      message += `• Leitura: *${currentReading.title}* (${currentReading.price})\n`;
+      message += `• Data: *${formatDateBR(selectedDate)}* às *${selectedSlot}*\n`;
+      if (name) message += `• Nome: ${name}\n`;
+      if (question) message += `• Pergunta/Contexto: ${question}\n`;
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    (function initOptimizedCursor() {
       if (!window.matchMedia("(pointer: fine)").matches) return;
 
       const dot = document.getElementById("cursorDot");
@@ -638,64 +1204,84 @@
       let mouseY = -100;
       let ringX = -100;
       let ringY = -100;
-      let lastSparkleTime = 0;
+      let isActive = false;
+      let lastSparkle = 0;
+      let activeSparkles = 0;
 
-      const symbols = ["✦", "✧", "•"];
+      const symbols = ["✦", "✧"];
 
       function spawnSparkle(x, y) {
         const now = performance.now();
-        if (now - lastSparkleTime < 45) return;
-        lastSparkleTime = now;
+        if (now - lastSparkle < 65 || activeSparkles >= 14) return;
+        lastSparkle = now;
+        activeSparkles++;
 
         const el = document.createElement("span");
         el.className = "cursor-sparkle";
-        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-        el.style.left = `${x}px`;
-        el.style.top = `${y}px`;
-        el.style.setProperty("--dx", `${(Math.random() - 0.5) * 26}px`);
-        el.style.setProperty("--dy", `${Math.random() * 18 + 6}px`);
+        el.textContent = symbols[activeSparkles % 2];
+        el.style.setProperty("--x", `${x}px`);
+        el.style.setProperty("--y", `${y}px`);
+        el.style.setProperty("--dx", `${((Math.random() - 0.5) * 24).toFixed(0)}px`);
+        el.style.setProperty("--dy", `${(Math.random() * 16 + 6).toFixed(0)}px`);
         document.body.appendChild(el);
 
-        setTimeout(() => el.remove(), 750);
+        setTimeout(() => {
+          el.remove();
+          activeSparkles--;
+        }, 650);
       }
 
-      window.addEventListener("mousemove", (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        dot.style.left = `${mouseX}px`;
-        dot.style.top = `${mouseY}px`;
-        spawnSparkle(mouseX, mouseY);
+      window.addEventListener(
+        "mousemove",
+        (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+
+          if (!isActive) {
+            isActive = true;
+            ringX = mouseX;
+            ringY = mouseY;
+            document.body.classList.add("cursor-visible");
+          }
+
+          spawnSparkle(mouseX, mouseY);
+        },
+        { passive: true }
+      );
+
+      document.addEventListener("mouseleave", () => {
+        isActive = false;
+        document.body.classList.remove("cursor-visible");
       });
 
-      // Amplia a aura ao passar sobre botões, links ou cards
       document.addEventListener("mouseover", (e) => {
-        if (e.target.closest("a, button, .card")) {
+        if (e.target.closest("a, button, summary, .card")) {
           ring.classList.add("is-hovering");
           dot.classList.add("is-hovering");
         }
       });
 
       document.addEventListener("mouseout", (e) => {
-        if (e.target.closest("a, button, .card")) {
+        if (e.target.closest("a, button, summary, .card")) {
           ring.classList.remove("is-hovering");
           dot.classList.remove("is-hovering");
         }
       });
 
-      function animateRing() {
-        ringX += (mouseX - ringX) * 0.18;
-        ringY += (mouseY - ringY) * 0.18;
-        ring.style.left = `${ringX}px`;
-        ring.style.top = `${ringY}px`;
-        requestAnimationFrame(animateRing);
+      function loop() {
+        if (isActive) {
+          ringX += (mouseX - ringX) * 0.22;
+          ringY += (mouseY - ringY) * 0.22;
+          ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
+        }
+        requestAnimationFrame(loop);
       }
 
-      animateRing();
-    }
+      requestAnimationFrame(loop);
+    })();
 
-    createStars();
     renderMenu();
-    initMagicCursor();
   </script>
 </body>
 </html>
