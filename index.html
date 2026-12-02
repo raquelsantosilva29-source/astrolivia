@@ -12,14 +12,13 @@
       --bg-deep: #151b3d;
       --bg-mid: #3b2654;
       --bg-warm: #b85d68;
-      --surface: rgba(17, 15, 34, 0.72);
+      --surface: rgba(17, 15, 34, 0.74);
       --surface-solid: #151229;
-      --surface-hover: rgba(25, 21, 48, 0.88);
+      --surface-hover: rgba(25, 21, 48, 0.9);
       --text: #f7f4fb;
-      --muted: #c4bdd6;
+      --muted: #c8c0da;
       --peach: #f08a72;
       --peach-soft: rgba(240, 138, 114, 0.16);
-      --indigo: #28366e;
       --success: #5cd69c;
       --line: rgba(255, 255, 255, 0.14);
       --radius: 14px;
@@ -35,14 +34,15 @@
       font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
       background-color: var(--bg-deep);
       color: var(--text);
-      line-height: 1.55;
-      padding: 36px 20px 76px;
+      line-height: 1.58;
+      padding: 40px 20px 76px;
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
+      text-align: center;
     }
 
-    /* Gradiente atmosférico fluido (sem chapado flat) */
+    /* Gradiente atmosférico fluido */
     .sky-canvas {
       position: fixed;
       inset: 0;
@@ -50,9 +50,9 @@
       pointer-events: none;
       overflow: hidden;
       background:
-        radial-gradient(circle at 18% 16%, rgba(224, 117, 112, 0.42), transparent 46%),
-        radial-gradient(circle at 82% 24%, rgba(126, 74, 138, 0.48), transparent 50%),
-        radial-gradient(circle at 55% 78%, rgba(44, 67, 138, 0.65), transparent 58%),
+        radial-gradient(circle at 18% 16%, rgba(224, 117, 112, 0.44), transparent 46%),
+        radial-gradient(circle at 82% 24%, rgba(126, 74, 138, 0.5), transparent 50%),
+        radial-gradient(circle at 55% 78%, rgba(44, 67, 138, 0.68), transparent 58%),
         linear-gradient(155deg, #1a214a 0%, #372352 46%, #18234a 100%);
     }
 
@@ -62,7 +62,7 @@
       height: 68vmax;
       border-radius: 44% 56% 62% 38% / 41% 45% 55% 59%;
       filter: blur(56px);
-      opacity: 0.34;
+      opacity: 0.35;
       animation: driftWash 22s ease-in-out infinite alternate;
     }
 
@@ -85,7 +85,36 @@
       100% { transform: translate3d(4vw, 3vh, 0) rotate(14deg) scale(1.06); }
     }
 
-    /* Camada de constelações */
+    /* Estrelas cintilantes + Constelações */
+    .stars-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .star-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff4e6;
+      opacity: 0.25;
+      animation: starTwinkle var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% {
+        opacity: 0.18;
+        transform: scale(0.85);
+      }
+      50% {
+        opacity: 0.9;
+        transform: scale(1.3);
+        box-shadow: 0 0 8px rgba(255, 226, 185, 0.65);
+      }
+    }
+
     .constellations-layer {
       position: fixed;
       inset: 0;
@@ -97,17 +126,25 @@
       width: 100%;
       height: 100%;
       display: block;
+      transition: transform 0.25s ease-out;
     }
 
     .constellation-line {
-      stroke: rgba(255, 240, 225, 0.22);
+      stroke: rgba(255, 240, 225, 0.24);
       stroke-width: 1;
       stroke-dasharray: 3 4;
       fill: none;
+      animation: linePulse 6s ease-in-out infinite;
+    }
+
+    @keyframes linePulse {
+      0%, 100% { stroke-opacity: 0.55; }
+      50% { stroke-opacity: 1; }
     }
 
     .constellation-star {
       fill: #fff3e2;
+      animation: starTwinkle 4.5s ease-in-out infinite;
     }
 
     .constellation-star.bright {
@@ -139,6 +176,7 @@
         margin-top: -3.5px;
         background: var(--peach);
         z-index: 10002;
+        box-shadow: 0 0 10px rgba(240, 138, 114, 0.7);
       }
 
       .cursor-ring {
@@ -146,7 +184,7 @@
         height: 30px;
         margin-left: -15px;
         margin-top: -15px;
-        border: 1px solid rgba(255, 240, 225, 0.6);
+        border: 1px solid rgba(255, 240, 225, 0.65);
         z-index: 10001;
       }
 
@@ -161,7 +199,7 @@
         margin-left: -22px;
         margin-top: -22px;
         border-color: var(--peach);
-        background: rgba(240, 138, 114, 0.1);
+        background: rgba(240, 138, 114, 0.12);
       }
 
       .cursor-dot.is-hovering {
@@ -181,93 +219,95 @@
     }
 
     .container {
-      max-width: 980px;
+      max-width: 960px;
       margin: 0 auto;
       position: relative;
       z-index: 2;
     }
 
-    /* Cabeçalho editorial */
+    /* Cabeçalho centralizado */
     header {
       border-bottom: 1px solid var(--line);
-      padding-bottom: 24px;
+      padding-bottom: 28px;
       margin-bottom: 26px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 18px;
-      animation: enterClean 0.55s ease both;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: enterClean 0.65s ease both;
     }
 
     @keyframes enterClean {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     .brand-kicker {
-      font-size: 0.75rem;
-      letter-spacing: 0.14em;
+      font-size: 0.76rem;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--peach);
-      margin-bottom: 6px;
       font-weight: 600;
+      animation: gentleFloat 4.5s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
     }
 
     h1 {
       font-family: "Cormorant Garamond", Georgia, serif;
       font-style: italic;
       font-weight: 500;
-      font-size: clamp(2.6rem, 6vw, 3.8rem);
-      line-height: 0.98;
-      letter-spacing: -0.01em;
+      font-size: clamp(2.8rem, 6.5vw, 4.1rem);
+      line-height: 1;
       color: var(--text);
     }
 
-    .header-side {
-      max-width: 390px;
-      text-align: left;
-    }
-
     .subtitle {
-      font-size: 0.94rem;
+      font-size: 0.96rem;
       color: var(--muted);
-      margin-bottom: 10px;
+      max-width: 520px;
+      margin-top: 4px;
     }
 
     .format-tag {
       display: inline-block;
-      font-size: 0.78rem;
+      margin-top: 6px;
+      font-size: 0.8rem;
       color: var(--text);
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--line);
-      padding: 5px 12px;
-      border-radius: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
     }
 
-    /* Navegação por categorias */
+    /* Categorias centralizadas */
     .tabs {
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: 8px;
-      margin-bottom: 26px;
-      animation: enterClean 0.55s ease 0.08s both;
+      margin-bottom: 28px;
+      animation: enterClean 0.65s ease 0.1s both;
     }
 
     .tab-btn {
       background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--line);
-      padding: 8px 15px;
+      padding: 8px 16px;
       border-radius: 8px;
       font-size: 0.86rem;
       font-weight: 500;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
 
     .tab-btn:hover {
       background: var(--surface-hover);
       color: var(--text);
+      transform: translateY(-2px);
     }
 
     .tab-btn.active {
@@ -289,15 +329,15 @@
       backdrop-filter: blur(12px);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 24px 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       opacity: 0;
-      transform: translateY(12px);
-      animation: cardIn 0.45s ease forwards;
-      animation-delay: calc(var(--index, 0) * 55ms);
-      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+      transform: translateY(14px);
+      animation: cardIn 0.5s ease forwards;
+      animation-delay: calc(var(--index, 0) * 60ms);
+      transition: transform 0.24s ease, border-color 0.24s ease, background 0.24s ease, box-shadow 0.24s ease;
     }
 
     @keyframes cardIn {
@@ -305,9 +345,10 @@
     }
 
     .card:hover {
-      transform: translateY(-3px);
+      transform: translateY(-4px);
       background: var(--surface-hover);
-      border-color: rgba(240, 138, 114, 0.55);
+      border-color: rgba(240, 138, 114, 0.58);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
     }
 
     .card-index-row {
@@ -343,6 +384,7 @@
       align-items: baseline;
       gap: 12px;
       margin-bottom: 6px;
+      text-align: left;
     }
 
     .card-title {
@@ -363,12 +405,14 @@
       font-size: 0.8rem;
       color: var(--muted);
       margin-bottom: 12px;
+      text-align: left;
     }
 
     .card-desc {
       font-size: 0.91rem;
       color: #e6e0f2;
       margin-bottom: 20px;
+      text-align: left;
     }
 
     .btn-order {
@@ -380,12 +424,13 @@
       font-size: 0.88rem;
       padding: 11px 14px;
       border-radius: 9px;
-      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+      transition: background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
     }
 
     .btn-order:hover:not(:disabled) {
       background: #f59c87;
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(240, 138, 114, 0.28);
     }
 
     .btn-order:disabled {
@@ -393,31 +438,34 @@
       pointer-events: none;
     }
 
-    /* Bloco de ajuda para escolher */
+    /* Bloco de ajuda centralizado */
     .help-strip {
       margin-top: 22px;
       background: var(--surface);
       backdrop-filter: blur(12px);
       border: 1px solid var(--line);
-      border-left: 3px solid var(--peach);
       border-radius: var(--radius);
-      padding: 20px 22px;
+      padding: 24px;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
+      transition: border-color 0.22s ease;
+    }
+
+    .help-strip:hover {
+      border-color: rgba(240, 138, 114, 0.42);
     }
 
     .help-strip h3 {
-      font-size: 1.02rem;
-      margin-bottom: 3px;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
     }
 
     .help-strip p {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: var(--muted);
-      max-width: 560px;
+      max-width: 540px;
     }
 
     .btn-outline {
@@ -426,17 +474,17 @@
       justify-content: center;
       text-decoration: none;
       color: var(--text);
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--line);
-      padding: 10px 16px;
+      padding: 10px 18px;
       border-radius: 9px;
-      font-size: 0.86rem;
+      font-size: 0.87rem;
       font-weight: 600;
-      white-space: nowrap;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
     .btn-outline:hover {
+      transform: translateY(-2px);
       border-color: var(--peach);
       background: var(--peach-soft);
     }
@@ -458,7 +506,7 @@
     }
 
     .panel h3 {
-      font-size: 1rem;
+      font-size: 1.02rem;
       color: var(--peach);
       margin-bottom: 10px;
     }
@@ -468,11 +516,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(12, 10, 24, 0.7);
+      background: rgba(12, 10, 24, 0.72);
       border: 1px solid var(--line);
       padding: 10px 12px;
       border-radius: 9px;
       margin: 12px 0;
+      text-align: left;
     }
 
     .pix-key {
@@ -491,6 +540,7 @@
       font-size: 0.8rem;
       font-weight: 600;
       white-space: nowrap;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
 
     .btn-copy:hover {
@@ -506,6 +556,7 @@
     details {
       border-bottom: 1px solid var(--line);
       padding: 10px 0;
+      text-align: left;
     }
 
     details:last-child {
@@ -544,7 +595,7 @@
       margin-top: 7px;
     }
 
-    /* Modais */
+    /* Modal de Agendamento */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -555,10 +606,17 @@
       justify-content: center;
       padding: 16px;
       z-index: 9000;
+      text-align: left;
     }
 
     .modal-backdrop.open {
       display: flex;
+      animation: fadeModal 0.22s ease both;
+    }
+
+    @keyframes fadeModal {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
     }
 
     .modal {
@@ -722,7 +780,7 @@
       border-radius: 8px;
     }
 
-    textarea, input[type="text"], input[type="date"] {
+    textarea, input[type="text"] {
       width: 100%;
       background: rgba(11, 9, 22, 0.75);
       border: 1px solid var(--line);
@@ -734,62 +792,19 @@
       resize: vertical;
     }
 
-    textarea:focus, input[type="text"]:focus, input[type="date"]:focus {
+    textarea:focus, input[type="text"]:focus {
       outline: none;
       border-color: var(--peach);
     }
 
-    .admin-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--line);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--peach);
-    }
-
-    .admin-status {
-      font-size: 0.8rem;
-      color: var(--success);
-      min-height: 18px;
-      margin-top: 8px;
-    }
-
     footer {
-      margin-top: 38px;
-      padding-top: 20px;
+      margin-top: 40px;
+      padding-top: 22px;
       border-top: 1px solid var(--line);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      font-size: 0.82rem;
+      text-align: center;
+      font-size: 0.83rem;
       color: var(--muted);
-    }
-
-    .btn-manage-link {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 0.8rem;
-      text-decoration: underline;
-    }
-
-    .btn-manage-link:hover {
-      color: var(--peach);
+      line-height: 1.7;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -811,10 +826,12 @@
     <div class="fluid-wash two"></div>
   </div>
 
+  <!-- Estrelas cintilantes geradas via JS -->
+  <div class="stars-layer" id="starsLayer" aria-hidden="true"></div>
+
   <!-- Constelações sutis com paralaxe leve -->
   <div class="constellations-layer" id="constellationsLayer" aria-hidden="true">
     <svg class="constellations-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-      <!-- Constelação 1 (superior esquerda) -->
       <polyline class="constellation-line" points="95,125 170,88 248,132 312,96 365,152" />
       <line class="constellation-line" x1="248" y1="132" x2="225" y2="198" />
       <circle class="constellation-star bright" cx="95" cy="125" r="2.6" />
@@ -824,7 +841,6 @@
       <circle class="constellation-star" cx="365" cy="152" r="2" />
       <circle class="constellation-star bright" cx="225" cy="198" r="2.3" />
 
-      <!-- Constelação 2 (superior direita) -->
       <polyline class="constellation-line" points="1080,110 1154,148 1236,118 1315,166" />
       <line class="constellation-line" x1="1154" y1="148" x2="1122" y2="215" />
       <circle class="constellation-star" cx="1080" cy="110" r="1.8" />
@@ -833,7 +849,6 @@
       <circle class="constellation-star" cx="1315" cy="166" r="1.8" />
       <circle class="constellation-star" cx="1122" cy="215" r="1.7" />
 
-      <!-- Constelação 3 (inferior) -->
       <polyline class="constellation-line" points="180,690 256,645 338,678 410,630" />
       <polyline class="constellation-line" points="1040,720 1125,675 1210,708 1280,655" />
       <circle class="constellation-star" cx="180" cy="690" r="1.8" />
@@ -853,16 +868,12 @@
 
   <div class="container">
     <header>
-      <div>
-        <div class="brand-kicker">Tarot &amp; Orientação</div>
-        <h1>Astrolívia</h1>
-      </div>
-      <div class="header-side">
-        <p class="subtitle">
-          Leituras feitas com calma, escuta e pé no chão para o que você está vivendo agora.
-        </p>
-        <span class="format-tag">Áudio + foto das cartas no WhatsApp</span>
-      </div>
+      <div class="brand-kicker">Tarot &amp; Escuta</div>
+      <h1>Astrolívia</h1>
+      <p class="subtitle">
+        Um espaço calmo e direto para olhar o que está pedindo atenção na sua vida agora.
+      </p>
+      <span class="format-tag">Áudio + foto das cartas no WhatsApp</span>
     </header>
 
     <nav class="tabs" aria-label="Categorias">
@@ -876,9 +887,9 @@
 
     <section class="help-strip" aria-label="Ajuda para escolher leitura">
       <div>
-        <h3>Não sabe qual leitura escolher?</h3>
+        <h3>Ainda não sabe qual faz mais sentido?</h3>
         <p>
-          Me conta em poucas palavras o que está acontecendo que eu te indico a tiragem que faz mais sentido para o seu momento.
+          Me conta em poucas linhas o que você está atravessando que eu te ajudo a escolher a tiragem certa.
         </p>
       </div>
       <a
@@ -888,15 +899,15 @@
         target="_blank"
         rel="noopener noreferrer"
       >
-        Chamar no WhatsApp
+        Conversar no WhatsApp
       </a>
     </section>
 
     <section class="extra-grid">
       <div class="panel">
         <h3>Pagamento via Pix</h3>
-        <p style="font-size: 0.87rem; color: var(--muted);">
-          Com a confirmação do comprovante no WhatsApp, o horário fica reservado e o envio acontece no dia combinado.
+        <p style="font-size: 0.88rem; color: var(--muted);">
+          Assim que o comprovante chega no WhatsApp, o horário fica reservado para o seu envio.
         </p>
         <div class="pix-box">
           <span class="pix-key" id="pixKeyText">astrolivia@pix.com.br</span>
@@ -908,25 +919,25 @@
       </div>
 
       <div class="panel">
-        <h3>Dúvidas rápidas</h3>
+        <h3>Como acontece</h3>
         <details>
           <summary>Preciso ficar online na hora marcada?</summary>
-          <p>Não precisa. No horário combinado eu faço a tiragem, fotografo as cartas e te envio os áudios no WhatsApp para você ouvir no seu tempo.</p>
+          <p>Não precisa. No horário combinado eu abro a mesa, fotografo as cartas e te mando os áudios para você ouvir com calma.</p>
         </details>
         <details>
           <summary>O que mandar junto na mensagem?</summary>
-          <p>Seu nome, data de nascimento e a pergunta ou situação que você quer olhar (e o nome ou inicial da outra pessoa, se envolver alguém).</p>
+          <p>Seu nome, data de nascimento e a pergunta ou situação que você quer olhar — e o nome ou inicial de quem fizer parte da história.</p>
         </details>
         <details>
           <summary>Posso tirar dúvida depois de ouvir?</summary>
-          <p>Sim. Se ficar algum ponto em aberto sobre o que saiu na mesa, é só me responder por lá.</p>
+          <p>Com certeza. Se algo no áudio pedir esclarecimento sobre o que saiu, é só me responder por lá.</p>
         </details>
       </div>
     </section>
 
     <footer>
-      <span>Tarot é conversa e perspectiva — quem decide o próximo passo é você.</span>
-      <button type="button" class="btn-manage-link" id="btnOpenScheduleManager">Gerenciar agenda</button>
+      Cartas ajudam a enxergar o cenário, mas quem escolhe o próximo passo é sempre você.<br />
+      <span>Astrolívia</span>
     </footer>
   </div>
 
@@ -960,13 +971,13 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="userName">3. Seu nome</label>
-        <input type="text" id="userName" placeholder="Como posso te chamar?" />
+        <label class="field-label" for="userName">3. Como posso te chamar?</label>
+        <input type="text" id="userName" placeholder="Seu nome" />
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="userQuestion">4. Pergunta ou contexto (opcional)</label>
-        <textarea id="userQuestion" rows="3" placeholder="Se já quiser adiantar o assunto, escreva aqui..."></textarea>
+        <label class="field-label" for="userQuestion">4. Sua pergunta ou contexto (opcional)</label>
+        <textarea id="userQuestion" rows="3" placeholder="Se já quiser adiantar o que está pegando, escreva aqui..."></textarea>
       </div>
 
       <div class="pix-box" style="margin-bottom: 16px;">
@@ -980,48 +991,11 @@
     </div>
   </div>
 
-  <!-- Modal de Gestão da Agenda -->
-  <div class="modal-backdrop" id="managerModal" role="dialog" aria-modal="true" aria-labelledby="managerTitle">
-    <div class="modal">
-      <div class="modal-header">
-        <div>
-          <h2 class="modal-title" id="managerTitle">Agenda Salva</h2>
-          <p class="modal-sub" style="color: var(--muted);">Salva no navegador com opção de backup em JSON.</p>
-        </div>
-        <button type="button" class="btn-close" id="btnCloseManager" aria-label="Fechar">×</button>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label" for="adminDateInput">Bloquear ou liberar dia inteiro</label>
-        <div style="display: flex; gap: 8px;">
-          <input type="date" id="adminDateInput" />
-          <button type="button" class="btn-secondary" id="btnToggleDateBlock">Alternar dia</button>
-        </div>
-      </div>
-
-      <div class="field-group">
-        <span class="field-label">Horários do dia (clique para bloquear/liberar)</span>
-        <div class="slots-grid" id="adminSlotsGrid"></div>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label" for="scheduleJsonArea">Backup da agenda (JSON)</label>
-        <textarea id="scheduleJsonArea" rows="4"></textarea>
-        <div class="admin-actions">
-          <button type="button" class="btn-secondary" id="btnExportSchedule">Copiar JSON</button>
-          <button type="button" class="btn-secondary" id="btnImportSchedule">Salvar JSON colado</button>
-          <button type="button" class="btn-secondary" id="btnResetSchedule">Restaurar padrão</button>
-        </div>
-        <p class="admin-status" id="adminStatus"></p>
-      </div>
-    </div>
-  </div>
-
   <script>
     const WHATSAPP_NUMBER = "5579999999999";
     const PIX_KEY = "astrolivia@pix.com.br";
     const AVAILABLE_SLOTS = ["09:00", "10:30", "14:00", "15:30", "17:00", "19:00", "20:30"];
-    const STORAGE_KEY = "astrolivia_schedule_v2";
+    const STORAGE_KEY = "astrolivia_schedule_v3";
 
     const DEFAULT_SCHEDULE = {
       weekdays: [0],
@@ -1058,7 +1032,6 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(schedule));
       } catch {}
-      syncJsonTextarea();
     }
 
     const readings = [
@@ -1070,7 +1043,7 @@
         price: "R$ 35",
         duration: "1 pergunta • áudio + foto",
         featured: false,
-        description: "Para quando você tem uma questão pontual e quer uma leitura direta sem rodeios."
+        description: "Quando você tem uma dúvida pontual e quer uma resposta clara, sem rodeios."
       },
       {
         code: "02",
@@ -1080,7 +1053,7 @@
         price: "R$ 65",
         duration: "Leitura completa • áudios + fotos",
         featured: true,
-        description: "Olhamos o que está em jogo entre vocês, o que fica nas entrelinhas e para onde isso tende a ir."
+        description: "Olhamos o que está entre vocês, o que fica subentendido e para onde isso tende a seguir."
       },
       {
         code: "03",
@@ -1090,7 +1063,7 @@
         price: "R$ 75",
         duration: "Leitura comparativa • áudios + fotos",
         featured: false,
-        description: "Colocamos dois caminhos lado a lado para enxergar o peso e os desdobramentos de cada escolha."
+        description: "Colocamos dois caminhos lado a lado para entender o peso e o movimento de cada escolha."
       },
       {
         code: "04",
@@ -1100,7 +1073,7 @@
         price: "R$ 80",
         duration: "Leitura aprofundada • áudios + fotos",
         featured: false,
-        description: "Leitura para situações em aberto, idas e vindas ou disputas de espaço afetivo."
+        description: "Para situações indefinidas, idas e vindas ou disputas de espaço no afeto."
       },
       {
         code: "05",
@@ -1110,7 +1083,7 @@
         price: "R$ 130",
         duration: "Panorama geral • áudios + fotos",
         featured: true,
-        description: "Uma visão ampla do seu momento — relações, trabalho, dinheiro e energia — com espaço para perguntas."
+        description: "Um retrato amplo do seu momento — vínculos, trabalho, dinheiro e energia — com espaço para dúvidas."
       },
       {
         code: "06",
@@ -1120,7 +1093,7 @@
         price: "R$ 110",
         duration: "Previsão 3 meses • áudios + fotos",
         featured: false,
-        description: "Acompanhamos os próximos três meses: o que pede atenção, onde abrir espaço e como se posicionar."
+        description: "Olhamos os próximos três meses: o que pede cuidado, onde há abertura e como se posicionar."
       }
     ];
 
@@ -1129,6 +1102,25 @@
 
     const helpMessage = "Oi, Astrolívia! Estou em dúvida sobre qual leitura combina melhor com o meu momento. Pode me ajudar a escolher?";
     document.getElementById("btnHelpChoose").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(helpMessage)}`;
+
+    // Estrelas cintilantes no fundo
+    (function createStars() {
+      const layer = document.getElementById("starsLayer");
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 42; i++) {
+        const dot = document.createElement("span");
+        dot.className = "star-dot";
+        const size = (Math.random() * 2.2 + 1).toFixed(1);
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+        dot.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+        dot.style.setProperty("--dur", `${(Math.random() * 4 + 3).toFixed(1)}s`);
+        dot.style.setProperty("--delay", `${(Math.random() * 5).toFixed(1)}s`);
+        frag.appendChild(dot);
+      }
+      layer.appendChild(frag);
+    })();
 
     function setupCopyButton(btnId) {
       const btn = document.getElementById(btnId);
@@ -1198,7 +1190,7 @@
       });
     });
 
-    // Calendário e disponibilidade
+    // Calendário e disponibilidade salva
     const modal = document.getElementById("bookingModal");
     const calGrid = document.getElementById("calGrid");
     const calMonthLabel = document.getElementById("calMonthLabel");
@@ -1219,13 +1211,6 @@
       const m = String(date.getMonth() + 1).padStart(2, "0");
       const d = String(date.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
-    }
-
-    function parseISODate(iso) {
-      const [y, m, d] = iso.split("-").map(Number);
-      const dt = new Date(y, (m || 1) - 1, d || 1);
-      dt.setHours(0, 0, 0, 0);
-      return dt;
     }
 
     function formatDateBR(date) {
@@ -1410,137 +1395,6 @@
 
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
       window.open(url, "_blank", "noopener,noreferrer");
-    });
-
-    // Gerenciador da agenda salva
-    const managerModal = document.getElementById("managerModal");
-    const adminDateInput = document.getElementById("adminDateInput");
-    const adminSlotsGrid = document.getElementById("adminSlotsGrid");
-    const scheduleJsonArea = document.getElementById("scheduleJsonArea");
-    const adminStatus = document.getElementById("adminStatus");
-
-    function syncJsonTextarea() {
-      scheduleJsonArea.value = JSON.stringify(schedule, null, 2);
-    }
-
-    function setAdminStatus(text) {
-      adminStatus.textContent = text;
-      setTimeout(() => {
-        if (adminStatus.textContent === text) adminStatus.textContent = "";
-      }, 2500);
-    }
-
-    function renderAdminSlots() {
-      const iso = adminDateInput.value || toISODate(today);
-      const dt = parseISODate(iso);
-      const blockedByDate = new Set(schedule.slotsByDate[iso] || []);
-      const blockedByWeekday = new Set(schedule.slotsByWeekday[dt.getDay()] || []);
-
-      adminSlotsGrid.innerHTML = AVAILABLE_SLOTS.map((slot) => {
-        const isBlocked = blockedByDate.has(slot) || blockedByWeekday.has(slot);
-        return `
-          <button
-            type="button"
-            class="slot-btn ${isBlocked ? "selected" : ""}"
-            data-admin-slot="${slot}"
-            title="${isBlocked ? "Bloqueado (clique para liberar)" : "Livre (clique para bloquear)"}"
-          >${slot}</button>
-        `;
-      }).join("");
-
-      adminSlotsGrid.querySelectorAll("[data-admin-slot]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const slot = btn.dataset.adminSlot;
-          const list = new Set(schedule.slotsByDate[iso] || []);
-          if (list.has(slot)) {
-            list.delete(slot);
-          } else {
-            list.add(slot);
-          }
-          if (list.size === 0) {
-            delete schedule.slotsByDate[iso];
-          } else {
-            schedule.slotsByDate[iso] = [...list].sort();
-          }
-          saveSchedule();
-          renderAdminSlots();
-          renderCalendar();
-          renderSlots(true);
-          setAdminStatus("Agenda salva.");
-        });
-      });
-    }
-
-    document.getElementById("btnOpenScheduleManager").addEventListener("click", () => {
-      if (!adminDateInput.value) adminDateInput.value = toISODate(selectedDate);
-      syncJsonTextarea();
-      renderAdminSlots();
-      managerModal.classList.add("open");
-    });
-
-    document.getElementById("btnCloseManager").addEventListener("click", () => {
-      managerModal.classList.remove("open");
-    });
-
-    managerModal.addEventListener("click", (e) => {
-      if (e.target === managerModal) managerModal.classList.remove("open");
-    });
-
-    adminDateInput.addEventListener("change", renderAdminSlots);
-
-    document.getElementById("btnToggleDateBlock").addEventListener("click", () => {
-      const iso = adminDateInput.value;
-      if (!iso) return;
-      const idx = schedule.dates.indexOf(iso);
-      if (idx >= 0) {
-        schedule.dates.splice(idx, 1);
-        setAdminStatus(`Dia ${formatDateBR(parseISODate(iso))} liberado.`);
-      } else {
-        schedule.dates.push(iso);
-        schedule.dates.sort();
-        setAdminStatus(`Dia ${formatDateBR(parseISODate(iso))} bloqueado.`);
-      }
-      saveSchedule();
-      renderCalendar();
-      renderSlots(true);
-    });
-
-    document.getElementById("btnExportSchedule").addEventListener("click", async () => {
-      syncJsonTextarea();
-      try {
-        await navigator.clipboard.writeText(scheduleJsonArea.value);
-        setAdminStatus("JSON copiado.");
-      } catch {
-        setAdminStatus("Selecione e copie o JSON manualmente.");
-      }
-    });
-
-    document.getElementById("btnImportSchedule").addEventListener("click", () => {
-      try {
-        const parsed = JSON.parse(scheduleJsonArea.value);
-        schedule = {
-          weekdays: Array.isArray(parsed.weekdays) ? parsed.weekdays : [],
-          dates: Array.isArray(parsed.dates) ? parsed.dates : [],
-          slotsByDate: parsed.slotsByDate && typeof parsed.slotsByDate === "object" ? parsed.slotsByDate : {},
-          slotsByWeekday: parsed.slotsByWeekday && typeof parsed.slotsByWeekday === "object" ? parsed.slotsByWeekday : {}
-        };
-        saveSchedule();
-        renderAdminSlots();
-        renderCalendar();
-        renderSlots(true);
-        setAdminStatus("Agenda importada e salva.");
-      } catch {
-        setAdminStatus("JSON inválido.");
-      }
-    });
-
-    document.getElementById("btnResetSchedule").addEventListener("click", () => {
-      schedule = structuredClone(DEFAULT_SCHEDULE);
-      saveSchedule();
-      renderAdminSlots();
-      renderCalendar();
-      renderSlots(true);
-      setAdminStatus("Agenda restaurada.");
     });
 
     // Cursor + paralaxe sutil nas constelações
