@@ -14,7 +14,7 @@
       --bg-warm: #b85d68;
       --surface: rgba(17, 15, 34, 0.74);
       --surface-solid: #151229;
-      --surface-hover: rgba(25, 21, 48, 0.9);
+      --surface-hover: rgba(25, 21, 48, 0.92);
       --text: #f7f4fb;
       --muted: #c8c0da;
       --peach: #f08a72;
@@ -317,7 +317,7 @@
       font-weight: 700;
     }
 
-    /* Grade editorial */
+    /* Grade editorial + animações ao passar o cursor nos quadrados */
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -325,6 +325,8 @@
     }
 
     .card {
+      --mx: 50%;
+      --my: 50%;
       background: var(--surface);
       backdrop-filter: blur(12px);
       border: 1px solid var(--line);
@@ -333,11 +335,46 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      position: relative;
+      overflow: hidden;
       opacity: 0;
       transform: translateY(14px);
       animation: cardIn 0.5s ease forwards;
       animation-delay: calc(var(--index, 0) * 60ms);
-      transition: transform 0.24s ease, border-color 0.24s ease, background 0.24s ease, box-shadow 0.24s ease;
+      transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.28s ease,
+        background 0.28s ease,
+        box-shadow 0.32s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        260px circle at var(--mx) var(--my),
+        rgba(240, 138, 114, 0.16),
+        rgba(149, 102, 247, 0.06) 45%,
+        transparent 75%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(240, 138, 114, 0.75), transparent);
+      transform: scaleX(0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
     }
 
     @keyframes cardIn {
@@ -345,10 +382,24 @@
     }
 
     .card:hover {
-      transform: translateY(-4px);
+      transform: translateY(-6px) scale(1.012);
       background: var(--surface-hover);
-      border-color: rgba(240, 138, 114, 0.58);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+      border-color: rgba(240, 138, 114, 0.62);
+      box-shadow: 0 18px 36px rgba(7, 5, 18, 0.45), 0 0 0 1px rgba(240, 138, 114, 0.14);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card:hover::after {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
     }
 
     .card-index-row {
@@ -365,6 +416,12 @@
       font-variant-numeric: tabular-nums;
       color: var(--peach);
       font-weight: 600;
+      transition: transform 0.25s ease, letter-spacing 0.25s ease;
+    }
+
+    .card:hover .card-num {
+      transform: translateX(3px);
+      letter-spacing: 0.13em;
     }
 
     .popular-pill {
@@ -376,6 +433,12 @@
       background: var(--peach-soft);
       padding: 2px 8px;
       border-radius: 5px;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .card:hover .popular-pill {
+      background: rgba(240, 138, 114, 0.26);
+      transform: translateY(-1px);
     }
 
     .card-head {
@@ -391,6 +454,12 @@
       font-size: 1.15rem;
       font-weight: 600;
       color: var(--text);
+      transition: transform 0.25s ease, color 0.25s ease;
+    }
+
+    .card:hover .card-title {
+      transform: translateX(2px);
+      color: #fff8f4;
     }
 
     .price {
@@ -399,6 +468,12 @@
       color: var(--peach);
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
+      transition: transform 0.25s ease, text-shadow 0.25s ease;
+    }
+
+    .card:hover .price {
+      transform: scale(1.05);
+      text-shadow: 0 0 14px rgba(240, 138, 114, 0.35);
     }
 
     .meta {
@@ -413,6 +488,11 @@
       color: #e6e0f2;
       margin-bottom: 20px;
       text-align: left;
+      transition: color 0.25s ease;
+    }
+
+    .card:hover .card-desc {
+      color: #f6f2fc;
     }
 
     .btn-order {
@@ -424,13 +504,32 @@
       font-size: 0.88rem;
       padding: 11px 14px;
       border-radius: 9px;
-      transition: background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.22s ease;
+    }
+
+    .btn-order::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -75%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.55s ease;
+      pointer-events: none;
+    }
+
+    .card:hover .btn-order::after {
+      left: 125%;
     }
 
     .btn-order:hover:not(:disabled) {
       background: #f59c87;
       transform: translateY(-2px);
-      box-shadow: 0 6px 18px rgba(240, 138, 114, 0.28);
+      box-shadow: 0 8px 20px rgba(240, 138, 114, 0.32);
     }
 
     .btn-order:disabled {
@@ -450,11 +549,13 @@
       flex-direction: column;
       align-items: center;
       gap: 14px;
-      transition: border-color 0.22s ease;
+      transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
     }
 
     .help-strip:hover {
-      border-color: rgba(240, 138, 114, 0.42);
+      transform: translateY(-3px);
+      border-color: rgba(240, 138, 114, 0.5);
+      box-shadow: 0 14px 30px rgba(7, 5, 18, 0.32);
     }
 
     .help-strip h3 {
@@ -503,6 +604,12 @@
       border: 1px solid var(--line);
       border-radius: var(--radius);
       padding: 22px;
+      transition: transform 0.24s ease, border-color 0.24s ease;
+    }
+
+    .panel:hover {
+      transform: translateY(-3px);
+      border-color: rgba(240, 138, 114, 0.35);
     }
 
     .panel h3 {
@@ -540,11 +647,12 @@
       font-size: 0.8rem;
       font-weight: 600;
       white-space: nowrap;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
     }
 
     .btn-copy:hover {
       border-color: var(--peach);
+      transform: translateY(-1px);
     }
 
     .btn-copy.copied {
@@ -572,6 +680,11 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      transition: color 0.2s ease;
+    }
+
+    summary:hover {
+      color: var(--peach);
     }
 
     summary::-webkit-details-marker {
@@ -1146,6 +1259,23 @@
     const grid = document.getElementById("menuGrid");
     const tabButtons = document.querySelectorAll(".tab-btn");
 
+    function bindCardPointerGlow() {
+      grid.querySelectorAll(".card").forEach((card) => {
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          card.style.setProperty("--mx", `${x.toFixed(1)}px`);
+          card.style.setProperty("--my", `${y.toFixed(1)}px`);
+        });
+
+        card.addEventListener("mouseleave", () => {
+          card.style.setProperty("--mx", "50%");
+          card.style.setProperty("--my", "50%");
+        });
+      });
+    }
+
     function renderMenu() {
       const filtered =
         selectedCategory === "todas"
@@ -1175,6 +1305,8 @@
         `
         )
         .join("");
+
+      bindCardPointerGlow();
 
       grid.querySelectorAll(".btn-order").forEach((btn) => {
         btn.addEventListener("click", () => openBookingModal(btn.dataset.id));
