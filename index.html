@@ -399,12 +399,61 @@
       pointer-events: none;
     }
 
+    /* Bloco de Ajuda para Escolher */
+    .help-choose-box {
+      margin-top: 26px;
+      background: linear-gradient(135deg, rgba(31, 22, 49, 0.85), rgba(21, 15, 34, 0.9));
+      border: 1px dashed rgba(228, 188, 112, 0.35);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .help-choose-text h3 {
+      font-size: 1.04rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .help-choose-text p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      max-width: 540px;
+    }
+
+    .btn-help-wa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      border: 1px solid rgba(228, 188, 112, 0.45);
+      font-weight: 600;
+      font-size: 0.89rem;
+      padding: 11px 18px;
+      border-radius: 12px;
+      white-space: nowrap;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-help-wa:hover {
+      background: rgba(228, 188, 112, 0.24);
+      border-color: var(--gold-bright);
+      transform: translateY(-2px);
+    }
+
     /* Seção Pix + FAQ */
     .extra-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 20px;
-      margin-top: 40px;
+      margin-top: 24px;
     }
 
     .panel {
@@ -499,7 +548,7 @@
       margin-top: 8px;
     }
 
-    /* Modal de Agendamento */
+    /* Modais */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -689,7 +738,7 @@
       border-radius: 9px;
     }
 
-    textarea, input[type="text"] {
+    textarea, input[type="text"], input[type="date"] {
       width: 100%;
       background: rgba(12, 8, 20, 0.75);
       border: 1px solid var(--border);
@@ -701,9 +750,37 @@
       resize: vertical;
     }
 
-    textarea:focus, input[type="text"]:focus {
+    textarea:focus, input[type="text"]:focus, input[type="date"]:focus {
       outline: none;
       border-color: var(--gold);
+    }
+
+    .admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold);
+    }
+
+    .admin-status {
+      font-size: 0.8rem;
+      color: var(--success);
+      min-height: 18px;
+      margin-top: 8px;
     }
 
     footer {
@@ -712,6 +789,19 @@
       font-size: 0.83rem;
       color: var(--muted);
       line-height: 1.7;
+    }
+
+    .btn-manage-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-decoration: underline;
+      margin-top: 6px;
+    }
+
+    .btn-manage-link:hover {
+      color: var(--gold);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -758,6 +848,25 @@
     <!-- Grade de Leituras -->
     <main class="menu-grid" id="menuGrid"></main>
 
+    <!-- Ajuda para escolher a leitura -->
+    <section class="help-choose-box" aria-label="Ajuda para escolher leitura">
+      <div class="help-choose-text">
+        <h3>Não sabe qual leitura escolher?</h3>
+        <p>
+          Me conta em poucas palavras o que você está passando que eu te indico a tiragem que faz mais sentido para o seu momento.
+        </p>
+      </div>
+      <a
+        class="btn-help-wa"
+        id="btnHelpChoose"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Pedir orientação no WhatsApp
+      </a>
+    </section>
+
     <!-- Chave Pix Copiável + FAQ -->
     <section class="extra-grid">
       <div class="panel">
@@ -793,7 +902,8 @@
 
     <footer>
       Leitura de tarot é conversa e bússola — quem escolhe o próximo passo é sempre você.<br />
-      <span>Astrolívia</span>
+      <span>Astrolívia</span><br />
+      <button type="button" class="btn-manage-link" id="btnOpenScheduleManager">Gerenciar agenda salva</button>
     </footer>
   </div>
 
@@ -847,6 +957,43 @@
     </div>
   </div>
 
+  <!-- Modal de Gestão da Agenda Salva -->
+  <div class="modal-backdrop" id="managerModal" role="dialog" aria-modal="true" aria-labelledby="managerTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="managerTitle">Agenda Salva</h2>
+          <p class="modal-sub">Salva automaticamente neste navegador e permite backup/restauração.</p>
+        </div>
+        <button type="button" class="btn-close" id="btnCloseManager" aria-label="Fechar">×</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="adminDateInput">Bloquear ou liberar dia inteiro:</label>
+        <div style="display: flex; gap: 8px;">
+          <input type="date" id="adminDateInput" />
+          <button type="button" class="btn-secondary" id="btnToggleDateBlock">Alternar dia</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Horários do dia selecionado (clique para bloquear/liberar):</span>
+        <div class="slots-grid" id="adminSlotsGrid"></div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="scheduleJsonArea">Backup da agenda (JSON):</label>
+        <textarea id="scheduleJsonArea" rows="4"></textarea>
+        <div class="admin-actions">
+          <button type="button" class="btn-secondary" id="btnExportSchedule">Copiar JSON</button>
+          <button type="button" class="btn-secondary" id="btnImportSchedule">Salvar JSON colado</button>
+          <button type="button" class="btn-secondary" id="btnResetSchedule">Restaurar padrão</button>
+        </div>
+        <p class="admin-status" id="adminStatus"></p>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // CONFIGURAÇÕES PRINCIPAIS — personalize aqui
@@ -854,31 +1001,48 @@
     const WHATSAPP_NUMBER = "5579999999999";
     const PIX_KEY = "astrolivia@pix.com.br";
     const AVAILABLE_SLOTS = ["09:00", "10:30", "14:00", "15:30", "17:00", "19:00", "20:30"];
+    const STORAGE_KEY = "astrolivia_schedule_v1";
 
-    // Configuração de dias e horários indisponíveis
-    const UNAVAILABLE_SCHEDULE = {
-      // Dias da semana sem atendimento (0 = Domingo, 1 = Segunda, ..., 6 = Sábado)
+    const DEFAULT_SCHEDULE = {
       weekdays: [0],
-
-      // Datas inteiras bloqueadas (feriados, folgas, agenda cheia) — formato "AAAA-MM-DD"
-      dates: [
-        "2026-12-25",
-        "2026-12-31"
-      ],
-
-      // Horários já reservados ou bloqueados em datas específicas — formato "AAAA-MM-DD": ["HH:MM"]
+      dates: ["2026-12-25", "2026-12-31"],
       slotsByDate: {
         "2026-12-03": ["09:00", "14:00", "19:00"],
         "2026-12-04": ["10:30", "15:30"],
         "2026-12-07": ["17:00", "20:30"]
       },
-
-      // Horários bloqueados em todos os dias de um dia da semana (ex.: Sábado = 6 sem atendimento à noite)
       slotsByWeekday: {
         6: ["19:00", "20:30"]
       }
     };
     // =========================================================================
+
+    function loadSchedule() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_SCHEDULE);
+        const parsed = JSON.parse(raw);
+        return {
+          weekdays: Array.isArray(parsed.weekdays) ? parsed.weekdays : [...DEFAULT_SCHEDULE.weekdays],
+          dates: Array.isArray(parsed.dates) ? parsed.dates : [...DEFAULT_SCHEDULE.dates],
+          slotsByDate: parsed.slotsByDate && typeof parsed.slotsByDate === "object" ? parsed.slotsByDate : { ...DEFAULT_SCHEDULE.slotsByDate },
+          slotsByWeekday: parsed.slotsByWeekday && typeof parsed.slotsByWeekday === "object" ? parsed.slotsByWeekday : { ...DEFAULT_SCHEDULE.slotsByWeekday }
+        };
+      } catch {
+        return structuredClone(DEFAULT_SCHEDULE);
+      }
+    }
+
+    let schedule = loadSchedule();
+
+    function saveSchedule() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(schedule));
+      } catch {
+        // Ignora caso o armazenamento local esteja bloqueado
+      }
+      syncJsonTextarea();
+    }
 
     const readings = [
       {
@@ -939,6 +1103,9 @@
 
     document.getElementById("pixKeyText").textContent = PIX_KEY;
     document.getElementById("modalPixKey").textContent = PIX_KEY;
+
+    const helpMessage = "Oi, Astrolívia! Estou em dúvida sobre qual leitura combina melhor com o meu momento. Pode me ajudar a escolher?";
+    document.getElementById("btnHelpChoose").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(helpMessage)}`;
 
     (function createStars() {
       const layer = document.getElementById("starsLayer");
@@ -1023,7 +1190,7 @@
       });
     });
 
-    // Helpers de data e disponibilidade
+    // Calendário e disponibilidade salva
     const modal = document.getElementById("bookingModal");
     const calGrid = document.getElementById("calGrid");
     const calMonthLabel = document.getElementById("calMonthLabel");
@@ -1046,6 +1213,13 @@
       return `${y}-${m}-${d}`;
     }
 
+    function parseISODate(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(y, (m || 1) - 1, d || 1);
+      dt.setHours(0, 0, 0, 0);
+      return dt;
+    }
+
     function formatDateBR(date) {
       return date.toLocaleDateString("pt-BR", {
         day: "2-digit",
@@ -1057,15 +1231,15 @@
     function getBlockedSlotsForDate(date) {
       const iso = toISODate(date);
       const weekday = date.getDay();
-      const byDate = UNAVAILABLE_SCHEDULE.slotsByDate[iso] || [];
-      const byWeekday = UNAVAILABLE_SCHEDULE.slotsByWeekday[weekday] || [];
+      const byDate = schedule.slotsByDate[iso] || [];
+      const byWeekday = schedule.slotsByWeekday[weekday] || [];
       return new Set([...byDate, ...byWeekday]);
     }
 
     function isDateUnavailable(date) {
       if (date < today) return true;
-      if (UNAVAILABLE_SCHEDULE.weekdays.includes(date.getDay())) return true;
-      if (UNAVAILABLE_SCHEDULE.dates.includes(toISODate(date))) return true;
+      if (schedule.weekdays.includes(date.getDay())) return true;
+      if (schedule.dates.includes(toISODate(date))) return true;
       const blocked = getBlockedSlotsForDate(date);
       return AVAILABLE_SLOTS.every((slot) => blocked.has(slot));
     }
@@ -1160,6 +1334,14 @@
       });
     }
 
+    function reserveConfirmedSlot(date, slot) {
+      const iso = toISODate(date);
+      const current = new Set(schedule.slotsByDate[iso] || []);
+      current.add(slot);
+      schedule.slotsByDate[iso] = [...current].sort();
+      saveSchedule();
+    }
+
     function openBookingModal(readingId) {
       currentReading = readings.find((r) => r.id === readingId) || readings[0];
       document.getElementById("modalTitle").textContent = currentReading.title;
@@ -1215,8 +1397,143 @@
       if (name) message += `• Nome: ${name}\n`;
       if (question) message += `• Pergunta/Contexto: ${question}\n`;
 
+      reserveConfirmedSlot(selectedDate, selectedSlot);
+      renderCalendar();
+      renderSlots(true);
+
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
       window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    // Gerenciador da agenda salva
+    const managerModal = document.getElementById("managerModal");
+    const adminDateInput = document.getElementById("adminDateInput");
+    const adminSlotsGrid = document.getElementById("adminSlotsGrid");
+    const scheduleJsonArea = document.getElementById("scheduleJsonArea");
+    const adminStatus = document.getElementById("adminStatus");
+
+    function syncJsonTextarea() {
+      scheduleJsonArea.value = JSON.stringify(schedule, null, 2);
+    }
+
+    function setAdminStatus(text) {
+      adminStatus.textContent = text;
+      setTimeout(() => {
+        if (adminStatus.textContent === text) adminStatus.textContent = "";
+      }, 2500);
+    }
+
+    function renderAdminSlots() {
+      const iso = adminDateInput.value || toISODate(today);
+      const dt = parseISODate(iso);
+      const blockedByDate = new Set(schedule.slotsByDate[iso] || []);
+      const blockedByWeekday = new Set(schedule.slotsByWeekday[dt.getDay()] || []);
+
+      adminSlotsGrid.innerHTML = AVAILABLE_SLOTS.map((slot) => {
+        const isBlocked = blockedByDate.has(slot) || blockedByWeekday.has(slot);
+        return `
+          <button
+            type="button"
+            class="slot-btn ${isBlocked ? "selected" : ""}"
+            data-admin-slot="${slot}"
+            title="${isBlocked ? "Bloqueado (clique para liberar)" : "Livre (clique para bloquear)"}"
+          >${slot}</button>
+        `;
+      }).join("");
+
+      adminSlotsGrid.querySelectorAll("[data-admin-slot]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const slot = btn.dataset.adminSlot;
+          const list = new Set(schedule.slotsByDate[iso] || []);
+          if (list.has(slot)) {
+            list.delete(slot);
+          } else {
+            list.add(slot);
+          }
+          if (list.size === 0) {
+            delete schedule.slotsByDate[iso];
+          } else {
+            schedule.slotsByDate[iso] = [...list].sort();
+          }
+          saveSchedule();
+          renderAdminSlots();
+          renderCalendar();
+          renderSlots(true);
+          setAdminStatus("Agenda salva.");
+        });
+      });
+    }
+
+    document.getElementById("btnOpenScheduleManager").addEventListener("click", () => {
+      if (!adminDateInput.value) adminDateInput.value = toISODate(selectedDate);
+      syncJsonTextarea();
+      renderAdminSlots();
+      managerModal.classList.add("open");
+    });
+
+    document.getElementById("btnCloseManager").addEventListener("click", () => {
+      managerModal.classList.remove("open");
+    });
+
+    managerModal.addEventListener("click", (e) => {
+      if (e.target === managerModal) managerModal.classList.remove("open");
+    });
+
+    adminDateInput.addEventListener("change", renderAdminSlots);
+
+    document.getElementById("btnToggleDateBlock").addEventListener("click", () => {
+      const iso = adminDateInput.value;
+      if (!iso) return;
+      const idx = schedule.dates.indexOf(iso);
+      if (idx >= 0) {
+        schedule.dates.splice(idx, 1);
+        setAdminStatus(`Dia ${formatDateBR(parseISODate(iso))} liberado.`);
+      } else {
+        schedule.dates.push(iso);
+        schedule.dates.sort();
+        setAdminStatus(`Dia ${formatDateBR(parseISODate(iso))} bloqueado.`);
+      }
+      saveSchedule();
+      renderCalendar();
+      renderSlots(true);
+    });
+
+    document.getElementById("btnExportSchedule").addEventListener("click", async () => {
+      syncJsonTextarea();
+      try {
+        await navigator.clipboard.writeText(scheduleJsonArea.value);
+        setAdminStatus("JSON copiado para a área de transferência.");
+      } catch {
+        setAdminStatus("Selecione e copie o JSON manualmente.");
+      }
+    });
+
+    document.getElementById("btnImportSchedule").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(scheduleJsonArea.value);
+        schedule = {
+          weekdays: Array.isArray(parsed.weekdays) ? parsed.weekdays : [],
+          dates: Array.isArray(parsed.dates) ? parsed.dates : [],
+          slotsByDate: parsed.slotsByDate && typeof parsed.slotsByDate === "object" ? parsed.slotsByDate : {},
+          slotsByWeekday: parsed.slotsByWeekday && typeof parsed.slotsByWeekday === "object" ? parsed.slotsByWeekday : {}
+        };
+        saveSchedule();
+        renderAdminSlots();
+        renderCalendar();
+        renderSlots(true);
+        setAdminStatus("Agenda importada e salva.");
+      } catch {
+        setAdminStatus("JSON inválido. Verifique a formatação.");
+      }
+    });
+
+    document.getElementById("btnResetSchedule").addEventListener("click", () => {
+      schedule = structuredClone(DEFAULT_SCHEDULE);
+      saveSchedule();
+      renderAdminSlots();
+      renderCalendar();
+      renderSlots(true);
+      setAdminStatus("Agenda restaurada para o padrão.");
     });
 
     (function initOptimizedCursor() {
