@@ -6,22 +6,23 @@
   <title>Astrolívia</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0c0814;
-      --surface: rgba(25, 19, 39, 0.82);
-      --surface-solid: #1a1329;
-      --surface-hover: rgba(36, 27, 56, 0.94);
-      --text: #f5f0fc;
-      --muted: #b5a8cb;
-      --gold: #e4bc70;
-      --gold-bright: #ffe2a6;
-      --gold-soft: rgba(228, 188, 112, 0.14);
-      --accent: #9566f7;
+      --bg-deep: #151b3d;
+      --bg-mid: #3b2654;
+      --bg-warm: #b85d68;
+      --surface: rgba(17, 15, 34, 0.72);
+      --surface-solid: #151229;
+      --surface-hover: rgba(25, 21, 48, 0.88);
+      --text: #f7f4fb;
+      --muted: #c4bdd6;
+      --peach: #f08a72;
+      --peach-soft: rgba(240, 138, 114, 0.16);
+      --indigo: #28366e;
       --success: #5cd69c;
-      --border: rgba(255, 255, 255, 0.095);
-      --radius: 18px;
+      --line: rgba(255, 255, 255, 0.14);
+      --radius: 14px;
     }
 
     * {
@@ -31,17 +32,89 @@
     }
 
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(ellipse at top, #21133a 0%, var(--bg) 62%);
+      font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-deep);
       color: var(--text);
-      line-height: 1.58;
-      padding: 40px 18px 72px;
+      line-height: 1.55;
+      padding: 36px 20px 76px;
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
     }
 
-    /* Cursor Otimizado com GPU (translate3d) */
+    /* Gradiente atmosférico fluido (sem chapado flat) */
+    .sky-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(224, 117, 112, 0.42), transparent 46%),
+        radial-gradient(circle at 82% 24%, rgba(126, 74, 138, 0.48), transparent 50%),
+        radial-gradient(circle at 55% 78%, rgba(44, 67, 138, 0.65), transparent 58%),
+        linear-gradient(155deg, #1a214a 0%, #372352 46%, #18234a 100%);
+    }
+
+    .fluid-wash {
+      position: absolute;
+      width: 68vmax;
+      height: 68vmax;
+      border-radius: 44% 56% 62% 38% / 41% 45% 55% 59%;
+      filter: blur(56px);
+      opacity: 0.34;
+      animation: driftWash 22s ease-in-out infinite alternate;
+    }
+
+    .fluid-wash.one {
+      top: -18vmax;
+      left: -12vmax;
+      background: radial-gradient(circle, #e8846c 0%, #9b4d78 65%, transparent 100%);
+    }
+
+    .fluid-wash.two {
+      bottom: -24vmax;
+      right: -14vmax;
+      background: radial-gradient(circle, #4f67bd 0%, #2a2459 68%, transparent 100%);
+      animation-duration: 28s;
+      animation-direction: alternate-reverse;
+    }
+
+    @keyframes driftWash {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+      100% { transform: translate3d(4vw, 3vh, 0) rotate(14deg) scale(1.06); }
+    }
+
+    /* Camada de constelações */
+    .constellations-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .constellations-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .constellation-line {
+      stroke: rgba(255, 240, 225, 0.22);
+      stroke-width: 1;
+      stroke-dasharray: 3 4;
+      fill: none;
+    }
+
+    .constellation-star {
+      fill: #fff3e2;
+    }
+
+    .constellation-star.bright {
+      fill: var(--peach);
+    }
+
+    /* Cursor otimizado */
     @media (pointer: fine) {
       body, a, button, input, textarea, summary {
         cursor: none;
@@ -56,26 +129,24 @@
         border-radius: 50%;
         will-change: transform;
         opacity: 0;
-        transition: opacity 0.2s ease, width 0.2s ease, height 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        transition: opacity 0.18s ease, width 0.2s ease, height 0.2s ease, border-color 0.2s ease, background 0.2s ease;
       }
 
       .cursor-dot {
-        width: 8px;
-        height: 8px;
-        margin-left: -4px;
-        margin-top: -4px;
-        background: var(--gold-bright);
+        width: 7px;
+        height: 7px;
+        margin-left: -3.5px;
+        margin-top: -3.5px;
+        background: var(--peach);
         z-index: 10002;
-        box-shadow: 0 0 10px var(--gold);
       }
 
       .cursor-ring {
-        width: 34px;
-        height: 34px;
-        margin-left: -17px;
-        margin-top: -17px;
-        border: 1.5px solid rgba(228, 188, 112, 0.65);
-        background: radial-gradient(circle, rgba(228, 188, 112, 0.12), transparent 70%);
+        width: 30px;
+        height: 30px;
+        margin-left: -15px;
+        margin-top: -15px;
+        border: 1px solid rgba(255, 240, 225, 0.6);
         z-index: 10001;
       }
 
@@ -85,12 +156,12 @@
       }
 
       .cursor-ring.is-hovering {
-        width: 48px;
-        height: 48px;
-        margin-left: -24px;
-        margin-top: -24px;
-        border-color: var(--gold-bright);
-        background: radial-gradient(circle, rgba(149, 102, 247, 0.24), transparent 70%);
+        width: 44px;
+        height: 44px;
+        margin-left: -22px;
+        margin-top: -22px;
+        border-color: var(--peach);
+        background: rgba(240, 138, 114, 0.1);
       }
 
       .cursor-dot.is-hovering {
@@ -104,294 +175,217 @@
 
     @media (pointer: coarse) {
       .cursor-dot,
-      .cursor-ring,
-      .cursor-sparkle {
+      .cursor-ring {
         display: none !important;
       }
     }
 
-    .cursor-sparkle {
-      position: fixed;
-      top: 0;
-      left: 0;
-      pointer-events: none;
-      z-index: 10000;
-      color: var(--gold-bright);
-      font-size: 10px;
-      user-select: none;
-      will-change: transform, opacity;
-      animation: sparkleFade 0.65s ease-out forwards;
-    }
-
-    @keyframes sparkleFade {
-      0% {
-        opacity: 0.9;
-        transform: translate3d(var(--x), var(--y), 0) scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translate3d(calc(var(--x) + var(--dx)), calc(var(--y) + var(--dy)), 0) scale(0.2);
-      }
-    }
-
-    /* Fundo estrelado */
-    .stars-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    .star {
-      position: absolute;
-      background: #fff;
-      border-radius: 50%;
-      opacity: 0.2;
-      animation: twinkle var(--duration, 4s) ease-in-out infinite;
-      animation-delay: var(--delay, 0s);
-    }
-
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.15; transform: scale(0.85); }
-      50% { opacity: 0.85; transform: scale(1.25); }
-    }
-
     .container {
-      max-width: 920px;
+      max-width: 980px;
       margin: 0 auto;
       position: relative;
-      z-index: 1;
+      z-index: 2;
     }
 
-    /* Cabeçalho */
+    /* Cabeçalho editorial */
     header {
-      text-align: center;
-      margin-bottom: 34px;
-      animation: fadeDown 0.7s ease both;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 24px;
+      margin-bottom: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      animation: enterClean 0.55s ease both;
     }
 
-    @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-14px); }
+    @keyframes enterClean {
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .celestial-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(228, 188, 112, 0.2), transparent 70%);
-      border: 1px solid rgba(228, 188, 112, 0.35);
-      color: var(--gold);
-      font-size: 1.3rem;
-      margin-bottom: 14px;
-      animation: floatSlow 4.5s ease-in-out infinite;
-    }
-
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
+    .brand-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--peach);
+      margin-bottom: 6px;
+      font-weight: 600;
     }
 
     h1 {
-      font-family: "Cinzel", Georgia, serif;
-      font-size: clamp(2.35rem, 5.5vw, 3.4rem);
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      margin-bottom: 10px;
-      background: linear-gradient(120deg, #ffffff 22%, var(--gold-bright) 52%, #d6c3f7 88%);
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: shimmerText 7s linear infinite;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(2.6rem, 6vw, 3.8rem);
+      line-height: 0.98;
+      letter-spacing: -0.01em;
+      color: var(--text);
     }
 
-    @keyframes shimmerText {
-      0% { background-position: 0% center; }
-      100% { background-position: 200% center; }
+    .header-side {
+      max-width: 390px;
+      text-align: left;
     }
 
     .subtitle {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-style: italic;
-      font-size: clamp(1.18rem, 2.4vw, 1.38rem);
-      color: #d6cbe8;
-      max-width: 540px;
-      margin: 0 auto 18px;
-      line-height: 1.45;
+      font-size: 0.94rem;
+      color: var(--muted);
+      margin-bottom: 10px;
     }
 
-    .format-note {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.84rem;
-      color: var(--gold);
-      background: var(--surface);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(228, 188, 112, 0.25);
-      padding: 8px 18px;
-      border-radius: 999px;
+    .format-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--line);
+      padding: 5px 12px;
+      border-radius: 6px;
     }
 
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--gold);
-      animation: pulseRing 2s infinite;
-    }
-
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(228, 188, 112, 0.65); }
-      70% { box-shadow: 0 0 0 7px rgba(228, 188, 112, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(228, 188, 112, 0); }
-    }
-
-    /* Filtros */
+    /* Navegação por categorias */
     .tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      justify-content: center;
-      margin-bottom: 28px;
+      margin-bottom: 26px;
+      animation: enterClean 0.55s ease 0.08s both;
     }
 
     .tab-btn {
       background: var(--surface);
       color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 9px 17px;
-      border-radius: 12px;
-      font-size: 0.89rem;
-      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+      border: 1px solid var(--line);
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
 
     .tab-btn:hover {
       background: var(--surface-hover);
       color: var(--text);
-      transform: translateY(-2px);
     }
 
     .tab-btn.active {
-      background: linear-gradient(135deg, #8b5cf6, #6d3df2);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.25);
-      font-weight: 600;
-      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.32);
+      background: var(--peach);
+      color: #191328;
+      border-color: var(--peach);
+      font-weight: 700;
     }
 
-    /* Grade de Opções */
+    /* Grade editorial */
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
     }
 
     .card {
       background: var(--surface);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 24px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      position: relative;
-      overflow: hidden;
       opacity: 0;
-      transform: translateY(16px);
-      animation: cardReveal 0.5s ease forwards;
-      animation-delay: calc(var(--index, 0) * 60ms);
-      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+      transform: translateY(12px);
+      animation: cardIn 0.45s ease forwards;
+      animation-delay: calc(var(--index, 0) * 55ms);
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
     }
 
-    .card.featured {
-      border-color: rgba(228, 188, 112, 0.42);
-      box-shadow: 0 8px 28px rgba(228, 188, 112, 0.08);
-    }
-
-    @keyframes cardReveal {
+    @keyframes cardIn {
       to { opacity: 1; transform: translateY(0); }
     }
 
     .card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(228, 188, 112, 0.52);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+      transform: translateY(-3px);
+      background: var(--surface-hover);
+      border-color: rgba(240, 138, 114, 0.55);
     }
 
-    .popular-tag {
-      display: inline-block;
-      align-self: flex-start;
+    .card-index-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .card-num {
+      font-variant-numeric: tabular-nums;
+      color: var(--peach);
+      font-weight: 600;
+    }
+
+    .popular-pill {
       font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: #161021;
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
+      letter-spacing: 0.07em;
+      color: var(--text);
+      border: 1px solid rgba(240, 138, 114, 0.45);
+      background: var(--peach-soft);
+      padding: 2px 8px;
+      border-radius: 5px;
     }
 
-    .card-top {
+    .card-head {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: baseline;
       gap: 12px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .card-title {
-      font-size: 1.14rem;
+      font-size: 1.15rem;
       font-weight: 600;
       color: var(--text);
     }
 
     .price {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
-      color: var(--gold);
+      color: var(--peach);
       white-space: nowrap;
-      background: rgba(228, 188, 112, 0.1);
-      padding: 2px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(228, 188, 112, 0.22);
+      font-variant-numeric: tabular-nums;
     }
 
     .meta {
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       color: var(--muted);
       margin-bottom: 12px;
     }
 
     .card-desc {
-      font-size: 0.92rem;
-      color: #dfd7ec;
+      font-size: 0.91rem;
+      color: #e6e0f2;
       margin-bottom: 20px;
     }
 
     .btn-order {
       width: 100%;
-      border: none;
-      background: linear-gradient(135deg, var(--gold) 0%, #d4a652 100%);
-      color: #161021;
+      border: 1px solid var(--peach);
+      background: var(--peach);
+      color: #191328;
       font-weight: 700;
-      font-size: 0.91rem;
-      padding: 12px 16px;
-      border-radius: 12px;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.25s ease, opacity 0.2s ease;
+      font-size: 0.88rem;
+      padding: 11px 14px;
+      border-radius: 9px;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
     }
 
     .btn-order:hover:not(:disabled) {
-      transform: scale(1.02);
-      box-shadow: 0 6px 20px rgba(228, 188, 112, 0.32);
+      background: #f59c87;
+      transform: translateY(-1px);
     }
 
     .btn-order:disabled {
@@ -399,13 +393,15 @@
       pointer-events: none;
     }
 
-    /* Bloco de Ajuda para Escolher */
-    .help-choose-box {
-      margin-top: 26px;
-      background: linear-gradient(135deg, rgba(31, 22, 49, 0.85), rgba(21, 15, 34, 0.9));
-      border: 1px dashed rgba(228, 188, 112, 0.35);
+    /* Bloco de ajuda para escolher */
+    .help-strip {
+      margin-top: 22px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--peach);
       border-radius: var(--radius);
-      padding: 22px 24px;
+      padding: 20px 22px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -413,60 +409,58 @@
       gap: 16px;
     }
 
-    .help-choose-text h3 {
-      font-size: 1.04rem;
-      color: var(--text);
-      margin-bottom: 4px;
+    .help-strip h3 {
+      font-size: 1.02rem;
+      margin-bottom: 3px;
     }
 
-    .help-choose-text p {
+    .help-strip p {
       font-size: 0.88rem;
       color: var(--muted);
-      max-width: 540px;
+      max-width: 560px;
     }
 
-    .btn-help-wa {
+    .btn-outline {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
       text-decoration: none;
-      background: var(--gold-soft);
-      color: var(--gold-bright);
-      border: 1px solid rgba(228, 188, 112, 0.45);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 0.86rem;
       font-weight: 600;
-      font-size: 0.89rem;
-      padding: 11px 18px;
-      border-radius: 12px;
       white-space: nowrap;
-      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
 
-    .btn-help-wa:hover {
-      background: rgba(228, 188, 112, 0.24);
-      border-color: var(--gold-bright);
-      transform: translateY(-2px);
+    .btn-outline:hover {
+      border-color: var(--peach);
+      background: var(--peach-soft);
     }
 
-    /* Seção Pix + FAQ */
+    /* Pix e FAQ */
     .extra-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 20px;
-      margin-top: 24px;
+      gap: 16px;
+      margin-top: 18px;
     }
 
     .panel {
-      background: rgba(25, 19, 38, 0.78);
-      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
       border-radius: var(--radius);
       padding: 22px;
     }
 
     .panel h3 {
-      font-size: 1.04rem;
-      color: var(--gold);
-      margin-bottom: 12px;
+      font-size: 1rem;
+      color: var(--peach);
+      margin-bottom: 10px;
     }
 
     .pix-box {
@@ -474,40 +468,43 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(12, 8, 20, 0.72);
-      border: 1px solid rgba(228, 188, 112, 0.25);
-      padding: 10px 14px;
-      border-radius: 12px;
+      background: rgba(12, 10, 24, 0.7);
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      border-radius: 9px;
       margin: 12px 0;
     }
 
     .pix-key {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.87rem;
+      font-size: 0.85rem;
       color: var(--text);
       overflow-x: auto;
     }
 
     .btn-copy {
-      background: var(--gold-soft);
-      color: var(--gold-bright);
-      border: 1px solid rgba(228, 188, 112, 0.4);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--line);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 0.8rem;
       font-weight: 600;
       white-space: nowrap;
-      transition: background 0.2s ease;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--peach);
     }
 
     .btn-copy.copied {
-      background: rgba(92, 214, 156, 0.2);
+      background: rgba(92, 214, 156, 0.18);
       color: var(--success);
       border-color: var(--success);
     }
 
     details {
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--line);
       padding: 10px 0;
     }
 
@@ -517,9 +514,8 @@
     }
 
     summary {
-      font-size: 0.91rem;
-      font-weight: 600;
-      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 500;
       list-style: none;
       display: flex;
       justify-content: space-between;
@@ -533,8 +529,8 @@
 
     summary::after {
       content: "+";
-      color: var(--gold);
-      font-size: 1.1rem;
+      color: var(--peach);
+      font-size: 1.05rem;
       transition: transform 0.2s ease;
     }
 
@@ -543,16 +539,16 @@
     }
 
     details p {
-      font-size: 0.87rem;
+      font-size: 0.86rem;
       color: var(--muted);
-      margin-top: 8px;
+      margin-top: 7px;
     }
 
     /* Modais */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(8, 5, 15, 0.8);
+      background: rgba(9, 8, 20, 0.78);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
@@ -563,24 +559,18 @@
 
     .modal-backdrop.open {
       display: flex;
-      animation: fadeIn 0.25s ease both;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
     }
 
     .modal {
       background: var(--surface-solid);
-      border: 1px solid rgba(228, 188, 112, 0.35);
-      border-radius: 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
       width: 100%;
       max-width: 480px;
       max-height: 92vh;
       overflow-y: auto;
       padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
     }
 
     .modal-header {
@@ -592,22 +582,22 @@
     }
 
     .modal-title {
-      font-size: 1.2rem;
-      color: var(--gold-bright);
+      font-size: 1.18rem;
+      color: var(--text);
     }
 
     .modal-sub {
-      font-size: 0.85rem;
-      color: var(--muted);
+      font-size: 0.84rem;
+      color: var(--peach);
     }
 
     .btn-close {
       background: rgba(255, 255, 255, 0.08);
-      border: none;
+      border: 1px solid var(--line);
       color: var(--text);
       width: 32px;
       height: 32px;
-      border-radius: 50%;
+      border-radius: 8px;
       font-size: 1.1rem;
     }
 
@@ -621,7 +611,6 @@
       align-items: center;
       font-size: 0.84rem;
       font-weight: 600;
-      color: var(--text);
       margin-bottom: 8px;
     }
 
@@ -631,7 +620,6 @@
       color: var(--muted);
     }
 
-    /* Mini Calendário */
     .cal-nav {
       display: flex;
       justify-content: space-between;
@@ -640,18 +628,18 @@
     }
 
     .cal-month {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       text-transform: capitalize;
-      color: var(--gold);
+      color: var(--peach);
     }
 
     .cal-btn {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line);
       color: var(--text);
       padding: 4px 10px;
-      border-radius: 8px;
+      border-radius: 7px;
       font-size: 0.85rem;
     }
 
@@ -663,28 +651,27 @@
     }
 
     .cal-weekday {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--muted);
       padding-bottom: 4px;
     }
 
     .cal-day {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.03);
       border: 1px solid transparent;
       color: var(--text);
       padding: 7px 0;
-      border-radius: 8px;
+      border-radius: 7px;
       font-size: 0.84rem;
-      transition: 0.15s ease;
     }
 
     .cal-day:hover:not(:disabled) {
-      border-color: var(--gold);
+      border-color: var(--peach);
     }
 
     .cal-day.selected {
-      background: var(--gold);
-      color: #161021;
+      background: var(--peach);
+      color: #191328;
       font-weight: 700;
     }
 
@@ -693,7 +680,6 @@
       pointer-events: none;
     }
 
-    /* Grade de Horários */
     .slots-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -701,30 +687,28 @@
     }
 
     .slot-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
       color: var(--text);
       padding: 8px 4px;
-      border-radius: 9px;
+      border-radius: 8px;
       font-size: 0.84rem;
-      transition: 0.15s ease;
     }
 
     .slot-btn:hover:not(:disabled) {
-      border-color: var(--gold);
+      border-color: var(--peach);
     }
 
     .slot-btn.selected {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: #475ec4;
+      border-color: #7c92f0;
       color: #fff;
       font-weight: 600;
     }
 
     .slot-btn:disabled {
-      opacity: 0.32;
+      opacity: 0.3;
       text-decoration: line-through;
-      background: rgba(255, 255, 255, 0.02);
       pointer-events: none;
     }
 
@@ -735,14 +719,14 @@
       color: var(--muted);
       padding: 10px;
       background: rgba(255, 255, 255, 0.03);
-      border-radius: 9px;
+      border-radius: 8px;
     }
 
     textarea, input[type="text"], input[type="date"] {
       width: 100%;
-      background: rgba(12, 8, 20, 0.75);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      background: rgba(11, 9, 22, 0.75);
+      border: 1px solid var(--line);
+      border-radius: 9px;
       padding: 10px 12px;
       color: var(--text);
       font-family: inherit;
@@ -752,7 +736,7 @@
 
     textarea:focus, input[type="text"]:focus, input[type="date"]:focus {
       outline: none;
-      border-color: var(--gold);
+      border-color: var(--peach);
     }
 
     .admin-actions {
@@ -764,16 +748,16 @@
 
     .btn-secondary {
       background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       color: var(--text);
       padding: 8px 12px;
-      border-radius: 9px;
-      font-size: 0.82rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
       font-weight: 600;
     }
 
     .btn-secondary:hover {
-      border-color: var(--gold);
+      border-color: var(--peach);
     }
 
     .admin-status {
@@ -785,23 +769,27 @@
 
     footer {
       margin-top: 38px;
-      text-align: center;
-      font-size: 0.83rem;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.82rem;
       color: var(--muted);
-      line-height: 1.7;
     }
 
     .btn-manage-link {
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       text-decoration: underline;
-      margin-top: 6px;
     }
 
     .btn-manage-link:hover {
-      color: var(--gold);
+      color: var(--peach);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -811,33 +799,72 @@
         transition-duration: 0.01ms !important;
       }
       .card { opacity: 1; transform: none; }
-      .cursor-dot, .cursor-ring, .cursor-sparkle { display: none !important; }
+      .cursor-dot, .cursor-ring { display: none !important; }
       body, a, button, input, textarea, summary { cursor: auto !important; }
     }
   </style>
 </head>
 <body>
-  <!-- Cursor Otimizado -->
+  <!-- Fundo gradiente fluido -->
+  <div class="sky-canvas" aria-hidden="true">
+    <div class="fluid-wash one"></div>
+    <div class="fluid-wash two"></div>
+  </div>
+
+  <!-- Constelações sutis com paralaxe leve -->
+  <div class="constellations-layer" id="constellationsLayer" aria-hidden="true">
+    <svg class="constellations-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <!-- Constelação 1 (superior esquerda) -->
+      <polyline class="constellation-line" points="95,125 170,88 248,132 312,96 365,152" />
+      <line class="constellation-line" x1="248" y1="132" x2="225" y2="198" />
+      <circle class="constellation-star bright" cx="95" cy="125" r="2.6" />
+      <circle class="constellation-star" cx="170" cy="88" r="1.9" />
+      <circle class="constellation-star" cx="248" cy="132" r="2.2" />
+      <circle class="constellation-star" cx="312" cy="96" r="1.7" />
+      <circle class="constellation-star" cx="365" cy="152" r="2" />
+      <circle class="constellation-star bright" cx="225" cy="198" r="2.3" />
+
+      <!-- Constelação 2 (superior direita) -->
+      <polyline class="constellation-line" points="1080,110 1154,148 1236,118 1315,166" />
+      <line class="constellation-line" x1="1154" y1="148" x2="1122" y2="215" />
+      <circle class="constellation-star" cx="1080" cy="110" r="1.8" />
+      <circle class="constellation-star bright" cx="1154" cy="148" r="2.5" />
+      <circle class="constellation-star" cx="1236" cy="118" r="2" />
+      <circle class="constellation-star" cx="1315" cy="166" r="1.8" />
+      <circle class="constellation-star" cx="1122" cy="215" r="1.7" />
+
+      <!-- Constelação 3 (inferior) -->
+      <polyline class="constellation-line" points="180,690 256,645 338,678 410,630" />
+      <polyline class="constellation-line" points="1040,720 1125,675 1210,708 1280,655" />
+      <circle class="constellation-star" cx="180" cy="690" r="1.8" />
+      <circle class="constellation-star bright" cx="256" cy="645" r="2.4" />
+      <circle class="constellation-star" cx="338" cy="678" r="1.9" />
+      <circle class="constellation-star" cx="410" cy="630" r="1.7" />
+      <circle class="constellation-star" cx="1040" cy="720" r="1.8" />
+      <circle class="constellation-star" cx="1125" cy="675" r="2" />
+      <circle class="constellation-star bright" cx="1210" cy="708" r="2.4" />
+      <circle class="constellation-star" cx="1280" cy="655" r="1.8" />
+    </svg>
+  </div>
+
+  <!-- Cursor otimizado -->
   <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
   <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
 
-  <!-- Fundo Estrelado -->
-  <div class="stars-layer" id="starsLayer" aria-hidden="true"></div>
-
   <div class="container">
     <header>
-      <div class="celestial-icon" aria-hidden="true">✦</div><br />
-      <h1>Astrolívia</h1>
-      <p class="subtitle">
-        Leituras feitas com calma, escuta e honestidade para o que você está vivendo agora.
-      </p>
-      <span class="format-note">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        Áudio + foto das cartas no WhatsApp
-      </span>
+      <div>
+        <div class="brand-kicker">Tarot &amp; Orientação</div>
+        <h1>Astrolívia</h1>
+      </div>
+      <div class="header-side">
+        <p class="subtitle">
+          Leituras feitas com calma, escuta e pé no chão para o que você está vivendo agora.
+        </p>
+        <span class="format-tag">Áudio + foto das cartas no WhatsApp</span>
+      </div>
     </header>
 
-    <!-- Filtros -->
     <nav class="tabs" aria-label="Categorias">
       <button type="button" class="tab-btn active" data-category="todas">Todas</button>
       <button type="button" class="tab-btn" data-category="amor">Amor e Relacionamentos</button>
@@ -845,69 +872,65 @@
       <button type="button" class="tab-btn" data-category="pacotes">Pacotes Completos</button>
     </nav>
 
-    <!-- Grade de Leituras -->
     <main class="menu-grid" id="menuGrid"></main>
 
-    <!-- Ajuda para escolher a leitura -->
-    <section class="help-choose-box" aria-label="Ajuda para escolher leitura">
-      <div class="help-choose-text">
+    <section class="help-strip" aria-label="Ajuda para escolher leitura">
+      <div>
         <h3>Não sabe qual leitura escolher?</h3>
         <p>
-          Me conta em poucas palavras o que você está passando que eu te indico a tiragem que faz mais sentido para o seu momento.
+          Me conta em poucas palavras o que está acontecendo que eu te indico a tiragem que faz mais sentido para o seu momento.
         </p>
       </div>
       <a
-        class="btn-help-wa"
+        class="btn-outline"
         id="btnHelpChoose"
         href="#"
         target="_blank"
         rel="noopener noreferrer"
       >
-        Pedir orientação no WhatsApp
+        Chamar no WhatsApp
       </a>
     </section>
 
-    <!-- Chave Pix Copiável + FAQ -->
     <section class="extra-grid">
       <div class="panel">
         <h3>Pagamento via Pix</h3>
         <p style="font-size: 0.87rem; color: var(--muted);">
-          Assim que o comprovante chega no WhatsApp, o seu horário fica reservado e o envio segue no dia combinado.
+          Com a confirmação do comprovante no WhatsApp, o horário fica reservado e o envio acontece no dia combinado.
         </p>
         <div class="pix-box">
           <span class="pix-key" id="pixKeyText">astrolivia@pix.com.br</span>
           <button type="button" class="btn-copy" id="btnCopyPix">Copiar Pix</button>
         </div>
-        <p style="font-size: 0.82rem; color: var(--muted);">
+        <p style="font-size: 0.81rem; color: var(--muted);">
           Favorecido: <strong>Astrolívia</strong>
         </p>
       </div>
 
       <div class="panel">
-        <h3>Como costuma funcionar</h3>
+        <h3>Dúvidas rápidas</h3>
         <details>
           <summary>Preciso ficar online na hora marcada?</summary>
-          <p>Não precisa. No horário escolhido eu abro a mesa, fotografo as cartas e te mando os áudios para você ouvir quando estiver tranquila(o).</p>
+          <p>Não precisa. No horário combinado eu faço a tiragem, fotografo as cartas e te envio os áudios no WhatsApp para você ouvir no seu tempo.</p>
         </details>
         <details>
-          <summary>O que vale mandar junto na mensagem?</summary>
-          <p>Seu nome, data de nascimento e a pergunta ou situação que você quer olhar (se envolver outra pessoa, o nome ou inicial dela ajuda).</p>
+          <summary>O que mandar junto na mensagem?</summary>
+          <p>Seu nome, data de nascimento e a pergunta ou situação que você quer olhar (e o nome ou inicial da outra pessoa, se envolver alguém).</p>
         </details>
         <details>
           <summary>Posso tirar dúvida depois de ouvir?</summary>
-          <p>Claro. Se algum ponto do áudio ficar confuso ou despertar uma dúvida direta sobre o que saiu, é só me chamar por lá.</p>
+          <p>Sim. Se ficar algum ponto em aberto sobre o que saiu na mesa, é só me responder por lá.</p>
         </details>
       </div>
     </section>
 
     <footer>
-      Leitura de tarot é conversa e bússola — quem escolhe o próximo passo é sempre você.<br />
-      <span>Astrolívia</span><br />
-      <button type="button" class="btn-manage-link" id="btnOpenScheduleManager">Gerenciar agenda salva</button>
+      <span>Tarot é conversa e perspectiva — quem decide o próximo passo é você.</span>
+      <button type="button" class="btn-manage-link" id="btnOpenScheduleManager">Gerenciar agenda</button>
     </footer>
   </div>
 
-  <!-- Modal de Agendamento: Calendário + Horário + Pergunta + Pix -->
+  <!-- Modal de Agendamento -->
   <div class="modal-backdrop" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <div class="modal-header">
@@ -919,7 +942,7 @@
       </div>
 
       <div class="field-group">
-        <span class="field-label">1. Escolha o dia:</span>
+        <span class="field-label">1. Escolha o dia</span>
         <div class="cal-nav">
           <button type="button" class="cal-btn" id="prevMonth">‹</button>
           <span class="cal-month" id="calMonthLabel"></span>
@@ -930,20 +953,20 @@
 
       <div class="field-group">
         <div class="field-label">
-          <span>2. Escolha o horário para envio:</span>
+          <span>2. Escolha o horário</span>
           <span class="slot-legend">Riscado = ocupado</span>
         </div>
         <div class="slots-grid" id="slotsGrid"></div>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="userName">3. Como posso te chamar?</label>
-        <input type="text" id="userName" placeholder="Seu nome" />
+        <label class="field-label" for="userName">3. Seu nome</label>
+        <input type="text" id="userName" placeholder="Como posso te chamar?" />
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="userQuestion">4. Sua pergunta ou contexto (opcional):</label>
-        <textarea id="userQuestion" rows="3" placeholder="Se já quiser adiantar o que está pegando, escreva aqui..."></textarea>
+        <label class="field-label" for="userQuestion">4. Pergunta ou contexto (opcional)</label>
+        <textarea id="userQuestion" rows="3" placeholder="Se já quiser adiantar o assunto, escreva aqui..."></textarea>
       </div>
 
       <div class="pix-box" style="margin-bottom: 16px;">
@@ -952,24 +975,24 @@
       </div>
 
       <button type="button" class="btn-order" id="btnConfirmWhatsApp">
-        Chamar a Astrolívia no WhatsApp
+        Confirmar e ir para o WhatsApp
       </button>
     </div>
   </div>
 
-  <!-- Modal de Gestão da Agenda Salva -->
+  <!-- Modal de Gestão da Agenda -->
   <div class="modal-backdrop" id="managerModal" role="dialog" aria-modal="true" aria-labelledby="managerTitle">
     <div class="modal">
       <div class="modal-header">
         <div>
           <h2 class="modal-title" id="managerTitle">Agenda Salva</h2>
-          <p class="modal-sub">Salva automaticamente neste navegador e permite backup/restauração.</p>
+          <p class="modal-sub" style="color: var(--muted);">Salva no navegador com opção de backup em JSON.</p>
         </div>
         <button type="button" class="btn-close" id="btnCloseManager" aria-label="Fechar">×</button>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="adminDateInput">Bloquear ou liberar dia inteiro:</label>
+        <label class="field-label" for="adminDateInput">Bloquear ou liberar dia inteiro</label>
         <div style="display: flex; gap: 8px;">
           <input type="date" id="adminDateInput" />
           <button type="button" class="btn-secondary" id="btnToggleDateBlock">Alternar dia</button>
@@ -977,12 +1000,12 @@
       </div>
 
       <div class="field-group">
-        <span class="field-label">Horários do dia selecionado (clique para bloquear/liberar):</span>
+        <span class="field-label">Horários do dia (clique para bloquear/liberar)</span>
         <div class="slots-grid" id="adminSlotsGrid"></div>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="scheduleJsonArea">Backup da agenda (JSON):</label>
+        <label class="field-label" for="scheduleJsonArea">Backup da agenda (JSON)</label>
         <textarea id="scheduleJsonArea" rows="4"></textarea>
         <div class="admin-actions">
           <button type="button" class="btn-secondary" id="btnExportSchedule">Copiar JSON</button>
@@ -995,13 +1018,10 @@
   </div>
 
   <script>
-    // =========================================================================
-    // CONFIGURAÇÕES PRINCIPAIS — personalize aqui
-    // =========================================================================
     const WHATSAPP_NUMBER = "5579999999999";
     const PIX_KEY = "astrolivia@pix.com.br";
     const AVAILABLE_SLOTS = ["09:00", "10:30", "14:00", "15:30", "17:00", "19:00", "20:30"];
-    const STORAGE_KEY = "astrolivia_schedule_v1";
+    const STORAGE_KEY = "astrolivia_schedule_v2";
 
     const DEFAULT_SCHEDULE = {
       weekdays: [0],
@@ -1015,7 +1035,6 @@
         6: ["19:00", "20:30"]
       }
     };
-    // =========================================================================
 
     function loadSchedule() {
       try {
@@ -1038,23 +1057,23 @@
     function saveSchedule() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(schedule));
-      } catch {
-        // Ignora caso o armazenamento local esteja bloqueado
-      }
+      } catch {}
       syncJsonTextarea();
     }
 
     const readings = [
       {
+        code: "01",
         id: "pergunta-objetiva",
         title: "Pergunta Objetiva",
         category: "caminhos",
         price: "R$ 35",
         duration: "1 pergunta • áudio + foto",
         featured: false,
-        description: "Para quando você tem uma questão pontual e quer um olhar direto sem rodeios."
+        description: "Para quando você tem uma questão pontual e quer uma leitura direta sem rodeios."
       },
       {
+        code: "02",
         id: "termometro-relacao",
         title: "Termômetro da Relação",
         category: "amor",
@@ -1064,6 +1083,7 @@
         description: "Olhamos o que está em jogo entre vocês, o que fica nas entrelinhas e para onde isso tende a ir."
       },
       {
+        code: "03",
         id: "encruzilhada",
         title: "Encruzilhada de Decisão",
         category: "caminhos",
@@ -1073,15 +1093,17 @@
         description: "Colocamos dois caminhos lado a lado para enxergar o peso e os desdobramentos de cada escolha."
       },
       {
+        code: "04",
         id: "triangulo-amoroso",
         title: "Dinâmica a Três",
         category: "amor",
         price: "R$ 80",
         duration: "Leitura aprofundada • áudios + fotos",
         featured: false,
-        description: "Leitura para situações em aberto, idas e vindas ou disputas de espaço afetivo, com pé no chão."
+        description: "Leitura para situações em aberto, idas e vindas ou disputas de espaço afetivo."
       },
       {
+        code: "05",
         id: "mesa-completa",
         title: "Mesa Real Completa",
         category: "pacotes",
@@ -1091,6 +1113,7 @@
         description: "Uma visão ampla do seu momento — relações, trabalho, dinheiro e energia — com espaço para perguntas."
       },
       {
+        code: "06",
         id: "ciclo-trimestral",
         title: "Mapa do Próximo Trimestre",
         category: "pacotes",
@@ -1106,24 +1129,6 @@
 
     const helpMessage = "Oi, Astrolívia! Estou em dúvida sobre qual leitura combina melhor com o meu momento. Pode me ajudar a escolher?";
     document.getElementById("btnHelpChoose").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(helpMessage)}`;
-
-    (function createStars() {
-      const layer = document.getElementById("starsLayer");
-      const frag = document.createDocumentFragment();
-      for (let i = 0; i < 32; i++) {
-        const s = document.createElement("span");
-        s.className = "star";
-        const size = (Math.random() * 2 + 1).toFixed(1);
-        s.style.width = `${size}px`;
-        s.style.height = `${size}px`;
-        s.style.top = `${(Math.random() * 100).toFixed(1)}%`;
-        s.style.left = `${(Math.random() * 100).toFixed(1)}%`;
-        s.style.setProperty("--duration", `${(Math.random() * 4 + 3).toFixed(1)}s`);
-        s.style.setProperty("--delay", `${(Math.random() * 5).toFixed(1)}s`);
-        frag.appendChild(s);
-      }
-      layer.appendChild(frag);
-    })();
 
     function setupCopyButton(btnId) {
       const btn = document.getElementById(btnId);
@@ -1158,10 +1163,13 @@
       grid.innerHTML = filtered
         .map(
           (item, index) => `
-          <article class="card ${item.featured ? "featured" : ""}" style="--index: ${index}">
+          <article class="card" style="--index: ${index}">
             <div>
-              ${item.featured ? `<span class="popular-tag">★ Mais procurada</span>` : ""}
-              <div class="card-top">
+              <div class="card-index-row">
+                <span class="card-num">${item.code}</span>
+                ${item.featured ? `<span class="popular-pill">Mais procurada</span>` : `<span>${item.category}</span>`}
+              </div>
+              <div class="card-head">
                 <h2 class="card-title">${item.title}</h2>
                 <span class="price">${item.price}</span>
               </div>
@@ -1190,7 +1198,7 @@
       });
     });
 
-    // Calendário e disponibilidade salva
+    // Calendário e disponibilidade
     const modal = document.getElementById("bookingModal");
     const calGrid = document.getElementById("calGrid");
     const calMonthLabel = document.getElementById("calMonthLabel");
@@ -1254,11 +1262,10 @@
     }
 
     function renderCalendar() {
-      const monthName = new Date(viewYear, viewMonth, 1).toLocaleDateString("pt-BR", {
+      calMonthLabel.textContent = new Date(viewYear, viewMonth, 1).toLocaleDateString("pt-BR", {
         month: "long",
         year: "numeric"
       });
-      calMonthLabel.textContent = monthName;
 
       const weekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
       let html = weekdays.map((d) => `<span class="cal-weekday">${d}</span>`).join("");
@@ -1502,7 +1509,7 @@
       syncJsonTextarea();
       try {
         await navigator.clipboard.writeText(scheduleJsonArea.value);
-        setAdminStatus("JSON copiado para a área de transferência.");
+        setAdminStatus("JSON copiado.");
       } catch {
         setAdminStatus("Selecione e copie o JSON manualmente.");
       }
@@ -1523,7 +1530,7 @@
         renderSlots(true);
         setAdminStatus("Agenda importada e salva.");
       } catch {
-        setAdminStatus("JSON inválido. Verifique a formatação.");
+        setAdminStatus("JSON inválido.");
       }
     });
 
@@ -1533,10 +1540,13 @@
       renderAdminSlots();
       renderCalendar();
       renderSlots(true);
-      setAdminStatus("Agenda restaurada para o padrão.");
+      setAdminStatus("Agenda restaurada.");
     });
 
-    (function initOptimizedCursor() {
+    // Cursor + paralaxe sutil nas constelações
+    (function initCursorAndConstellations() {
+      const svg = document.querySelector(".constellations-svg");
+
       if (!window.matchMedia("(pointer: fine)").matches) return;
 
       const dot = document.getElementById("cursorDot");
@@ -1547,31 +1557,6 @@
       let ringX = -100;
       let ringY = -100;
       let isActive = false;
-      let lastSparkle = 0;
-      let activeSparkles = 0;
-
-      const symbols = ["✦", "✧"];
-
-      function spawnSparkle(x, y) {
-        const now = performance.now();
-        if (now - lastSparkle < 65 || activeSparkles >= 14) return;
-        lastSparkle = now;
-        activeSparkles++;
-
-        const el = document.createElement("span");
-        el.className = "cursor-sparkle";
-        el.textContent = symbols[activeSparkles % 2];
-        el.style.setProperty("--x", `${x}px`);
-        el.style.setProperty("--y", `${y}px`);
-        el.style.setProperty("--dx", `${((Math.random() - 0.5) * 24).toFixed(0)}px`);
-        el.style.setProperty("--dy", `${(Math.random() * 16 + 6).toFixed(0)}px`);
-        document.body.appendChild(el);
-
-        setTimeout(() => {
-          el.remove();
-          activeSparkles--;
-        }, 650);
-      }
 
       window.addEventListener(
         "mousemove",
@@ -1586,8 +1571,6 @@
             ringY = mouseY;
             document.body.classList.add("cursor-visible");
           }
-
-          spawnSparkle(mouseX, mouseY);
         },
         { passive: true }
       );
@@ -1595,6 +1578,7 @@
       document.addEventListener("mouseleave", () => {
         isActive = false;
         document.body.classList.remove("cursor-visible");
+        if (svg) svg.style.transform = "translate3d(0, 0, 0)";
       });
 
       document.addEventListener("mouseover", (e) => {
@@ -1616,6 +1600,12 @@
           ringX += (mouseX - ringX) * 0.22;
           ringY += (mouseY - ringY) * 0.22;
           ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
+
+          if (svg) {
+            const nx = (mouseX / window.innerWidth - 0.5) * -14;
+            const ny = (mouseY / window.innerHeight - 0.5) * -10;
+            svg.style.transform = `translate3d(${nx.toFixed(1)}px, ${ny.toFixed(1)}px, 0)`;
+          }
         }
         requestAnimationFrame(loop);
       }
