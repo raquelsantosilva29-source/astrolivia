@@ -6,16 +6,17 @@
   <title>Astrolívia — Cardápio de Tiragens & Tarot</title>
   <style>
     :root {
-      --bg: #0f0b17;
-      --surface: #191326;
-      --surface-hover: #221934;
-      --text: #f4effa;
-      --muted: #b3a7c7;
-      --gold: #e0b86b;
-      --gold-soft: rgba(224, 184, 107, 0.14);
+      --bg: #0c0814;
+      --surface: rgba(27, 20, 42, 0.78);
+      --surface-hover: rgba(38, 28, 58, 0.92);
+      --text: #f5f0fc;
+      --muted: #b6a9cc;
+      --gold: #e6be72;
+      --gold-bright: #ffe1a3;
+      --gold-soft: rgba(230, 190, 114, 0.14);
       --accent: #9b6dff;
       --border: rgba(255, 255, 255, 0.09);
-      --radius: 16px;
+      --radius: 18px;
     }
 
     * {
@@ -26,92 +27,153 @@
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #211538 0%, var(--bg) 55%);
+      background: radial-gradient(ellipse at top, #23143d 0%, var(--bg) 60%);
       color: var(--text);
       line-height: 1.55;
-      padding: 32px 18px 64px;
+      padding: 36px 18px 72px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Camada de estrelas cintilantes no fundo */
+    .stars-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.2;
+      animation: twinkle var(--duration, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 0.15;
+        transform: scale(0.85);
+      }
+      50% {
+        opacity: 0.85;
+        transform: scale(1.25);
+        box-shadow: 0 0 8px rgba(230, 190, 114, 0.6);
+      }
     }
 
     .container {
-      max-width: 920px;
+      max-width: 940px;
       margin: 0 auto;
+      position: relative;
+      z-index: 1;
     }
 
-    /* Cabeçalho / Identidade */
+    /* Animação de entrada do cabeçalho */
     header {
       text-align: center;
-      margin-bottom: 32px;
+      margin-bottom: 30px;
+      animation: fadeDown 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes fadeDown {
+      from {
+        opacity: 0;
+        transform: translateY(-16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .celestial-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(230, 190, 114, 0.22), transparent 70%);
+      border: 1px solid rgba(230, 190, 114, 0.35);
+      color: var(--gold);
+      font-size: 1.35rem;
+      margin-bottom: 12px;
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
     }
 
     .badge {
       display: inline-block;
-      font-size: 0.78rem;
-      letter-spacing: 0.12em;
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--gold);
       background: var(--gold-soft);
-      border: 1px solid rgba(224, 184, 107, 0.3);
-      padding: 6px 14px;
+      border: 1px solid rgba(230, 190, 114, 0.3);
+      padding: 6px 15px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     h1 {
-      font-size: clamp(2rem, 4.5vw, 2.8rem);
+      font-size: clamp(2.1rem, 5vw, 3rem);
       font-weight: 600;
       letter-spacing: -0.02em;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+      background: linear-gradient(120deg, #ffffff 25%, var(--gold-bright) 55%, #d6c3f7 85%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerText 7s linear infinite;
+    }
+
+    @keyframes shimmerText {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
     }
 
     .subtitle {
       color: var(--muted);
       max-width: 560px;
-      margin: 0 auto 20px;
+      margin: 0 auto 16px;
       font-size: 0.98rem;
     }
 
-    /* Barra de Formato de Atendimento */
-    .format-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+    .format-note {
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: var(--radius);
-      margin-bottom: 20px;
-    }
-
-    .format-label {
-      width: 100%;
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .chip {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .chip:hover {
-      color: var(--text);
-      border-color: rgba(224, 184, 107, 0.45);
-    }
-
-    .chip.active {
-      background: var(--gold-soft);
+      font-size: 0.85rem;
       color: var(--gold);
-      border-color: var(--gold);
-      font-weight: 600;
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(230, 190, 114, 0.25);
+      padding: 8px 18px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: pulseRing 2s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(230, 190, 114, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(230, 190, 114, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(230, 190, 114, 0); }
     }
 
     /* Filtros de Categoria */
@@ -120,53 +182,87 @@
       flex-wrap: wrap;
       gap: 8px;
       justify-content: center;
-      margin-bottom: 28px;
+      margin-bottom: 30px;
+      animation: fadeDown 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
     }
 
     .tab-btn {
       background: var(--surface);
+      backdrop-filter: blur(8px);
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 9px 16px;
-      border-radius: 10px;
+      padding: 9px 17px;
+      border-radius: 12px;
       font-size: 0.9rem;
       cursor: pointer;
-      transition: 0.2s ease;
+      transition: transform 0.2s ease, background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .tab-btn:hover {
       background: var(--surface-hover);
       color: var(--text);
+      transform: translateY(-2px);
     }
 
     .tab-btn.active {
-      background: var(--accent);
+      background: linear-gradient(135deg, #8b5cf6, #6d3df2);
       color: #fff;
-      border-color: var(--accent);
+      border-color: rgba(255, 255, 255, 0.25);
       font-weight: 600;
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
     }
 
     /* Grade do Cardápio */
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 20px;
     }
 
     .card {
       background: var(--surface);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 24px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+      animation: cardReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--index, 0) * 70ms);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    @keyframes cardReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Brilho sutil no topo do card ao passar o mouse */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(230, 190, 114, 0.14), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
     }
 
     .card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(224, 184, 107, 0.35);
+      transform: translateY(-6px);
+      border-color: rgba(230, 190, 114, 0.45);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4), 0 0 24px rgba(155, 109, 255, 0.12);
+    }
+
+    .card:hover::before {
+      opacity: 1;
     }
 
     .card-top {
@@ -174,7 +270,7 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .card-title {
@@ -184,10 +280,14 @@
     }
 
     .price {
-      font-size: 1.1rem;
+      font-size: 1.12rem;
       font-weight: 700;
       color: var(--gold);
       white-space: nowrap;
+      background: rgba(230, 190, 114, 0.1);
+      padding: 2px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(230, 190, 114, 0.22);
     }
 
     .meta {
@@ -198,66 +298,103 @@
 
     .card-desc {
       font-size: 0.93rem;
-      color: #dcd4ea;
-      margin-bottom: 18px;
+      color: #dfd7ec;
+      margin-bottom: 20px;
     }
 
+    /* Botão com efeito de reflexo deslizante */
     .btn-order {
       display: block;
       text-align: center;
       text-decoration: none;
-      background: var(--gold);
+      background: linear-gradient(135deg, var(--gold) 0%, #d4a652 100%);
       color: #161021;
       font-weight: 700;
       font-size: 0.92rem;
-      padding: 11px 16px;
-      border-radius: 10px;
-      transition: opacity 0.2s ease;
+      padding: 12px 16px;
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-order::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255, 255, 255, 0.55),
+        transparent
+      );
+      transition: left 0.55s ease;
     }
 
     .btn-order:hover {
-      opacity: 0.9;
+      transform: scale(1.02);
+      box-shadow: 0 6px 20px rgba(230, 190, 114, 0.35);
     }
 
-    /* Rodapé / Regras rápidas */
+    .btn-order:hover::after {
+      left: 140%;
+    }
+
+    .btn-order:active {
+      transform: scale(0.98);
+    }
+
+    /* Rodapé */
     footer {
-      margin-top: 40px;
-      padding: 20px;
-      background: rgba(25, 19, 38, 0.65);
+      margin-top: 44px;
+      padding: 20px 22px;
+      background: rgba(25, 19, 38, 0.72);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       font-size: 0.86rem;
       color: var(--muted);
+      animation: fadeDown 0.8s ease 0.25s both;
     }
 
     footer strong {
       color: var(--text);
     }
+
+    /* Respeita preferência de movimento reduzido */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .card {
+        opacity: 1;
+        transform: none;
+      }
+    }
   </style>
 </head>
 <body>
+  <!-- Fundo estrelado gerado via JS -->
+  <div class="stars-layer" id="starsLayer" aria-hidden="true"></div>
+
   <div class="container">
     <header>
+      <div class="celestial-icon" aria-hidden="true">✦</div><br />
       <span class="badge">Tarot • Conselhos • Clareza</span>
       <h1>Astrolívia</h1>
       <p class="subtitle">
         Escolha a tiragem que conversa com o seu momento atual. Leituras éticas, acolhedoras e diretas ao ponto.
       </p>
+      <span class="format-note">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        Atendimento via áudio + foto das cartas no WhatsApp
+      </span>
     </header>
-
-    <!-- Seletor de Formato (entra na mensagem do WhatsApp) -->
-    <section class="format-bar" aria-label="Formato de atendimento">
-      <span class="format-label">1. Escolha como deseja receber sua leitura:</span>
-      <button type="button" class="chip active" data-format="Áudio e foto das cartas no WhatsApp">
-        Áudio + Foto no WhatsApp
-      </button>
-      <button type="button" class="chip" data-format="Chamada de vídeo (Google Meet ou WhatsApp)">
-        Chamada de Vídeo
-      </button>
-      <button type="button" class="chip" data-format="Atendimento presencial">
-        Presencial
-      </button>
-    </section>
 
     <!-- Categorias -->
     <nav class="tabs" aria-label="Categorias de tiragem">
@@ -272,7 +409,7 @@
 
     <footer>
       <p>
-        <strong>Como funciona:</strong> Ao clicar em <em>Agendar com a Astrolívia</em>, o WhatsApp abre com a sua tiragem e formato escolhidos. O agendamento é confirmado após o acerto do valor e definição do horário. Tarot é ferramenta de reflexão e orientação — decisões finais são sempre suas.
+        <strong>Como funciona:</strong> Ao clicar em <em>Agendar com a Astrolívia</em>, o WhatsApp abre com a sua tiragem selecionada. O envio dos áudios e das fotos das cartas é realizado após a confirmação do pagamento. Tarot é ferramenta de reflexão e orientação — decisões finais são sempre suas.
       </p>
     </footer>
   </div>
@@ -287,7 +424,7 @@
         title: "Pergunta Objetiva",
         category: "caminhos",
         price: "R$ 35",
-        duration: "1 pergunta • até 15 min",
+        duration: "1 pergunta • áudio + foto",
         description: "Resposta direta e conselho prático para uma dúvida específica do dia a dia."
       },
       {
@@ -295,7 +432,7 @@
         title: "Termômetro da Relação",
         category: "amor",
         price: "R$ 65",
-        duration: "Até 30 min",
+        duration: "Leitura completa • áudios + fotos",
         description: "O que você sente, o que a outra pessoa mostra/esconde e qual a tendência real do vínculo."
       },
       {
@@ -303,7 +440,7 @@
         title: "Encruzilhada de Decisão",
         category: "caminhos",
         price: "R$ 75",
-        duration: "Até 35 min",
+        duration: "Leitura comparativa • áudios + fotos",
         description: "Compare dois caminhos possíveis (ex.: ficar ou sair, aceitar ou recusar) e veja os desdobramentos."
       },
       {
@@ -311,7 +448,7 @@
         title: "Dinâmica a Três",
         category: "amor",
         price: "R$ 80",
-        duration: "Até 35 min",
+        duration: "Leitura aprofundada • áudios + fotos",
         description: "Leitura focada em situações indefinidas, ex-parceiros ou disputas de atenção com clareza emocional."
       },
       {
@@ -319,7 +456,7 @@
         title: "Mesa Real Completa",
         category: "pacotes",
         price: "R$ 130",
-        duration: "Até 60 min",
+        duration: "Panorama geral • áudios + fotos",
         description: "Panorama amplo de amor, trabalho, finanças e energia do momento, com espaço para perguntas."
       },
       {
@@ -327,20 +464,39 @@
         title: "Mapa do Próximo Trimestre",
         category: "pacotes",
         price: "R$ 110",
-        duration: "Até 50 min",
+        duration: "Previsão 3 meses • áudios + fotos",
         description: "Foco nos próximos 3 meses: oportunidades, pontos de atenção e postura recomendada para cada fase."
       }
     ];
 
     let selectedCategory = "todas";
-    let selectedFormat = "Áudio e foto das cartas no WhatsApp";
 
     const grid = document.getElementById("menuGrid");
     const tabButtons = document.querySelectorAll(".tab-btn");
-    const formatChips = document.querySelectorAll(".chip");
+
+    // Gera estrelas sutis no fundo
+    function createStars(count = 36) {
+      const layer = document.getElementById("starsLayer");
+      const fragment = document.createDocumentFragment();
+
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement("span");
+        star.className = "star";
+        const size = (Math.random() * 2.2 + 1).toFixed(1);
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+        star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+        star.style.setProperty("--duration", `${(Math.random() * 4 + 3).toFixed(1)}s`);
+        star.style.setProperty("--delay", `${(Math.random() * 5).toFixed(1)}s`);
+        fragment.appendChild(star);
+      }
+
+      layer.appendChild(fragment);
+    }
 
     function buildWhatsAppLink(readingTitle, price) {
-      const text = `Olá, Astrolívia! Gostaria de agendar a tiragem "${readingTitle}" (${price}) no formato: ${selectedFormat}.`;
+      const text = `Olá, Astrolívia! Gostaria de agendar a tiragem "${readingTitle}" (${price}).`;
       return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
     }
 
@@ -352,8 +508,8 @@
 
       grid.innerHTML = filtered
         .map(
-          (item) => `
-          <article class="card">
+          (item, index) => `
+          <article class="card" style="--index: ${index}">
             <div>
               <div class="card-top">
                 <h2 class="card-title">${item.title}</h2>
@@ -385,15 +541,7 @@
       });
     });
 
-    formatChips.forEach((chip) => {
-      chip.addEventListener("click", () => {
-        formatChips.forEach((c) => c.classList.remove("active"));
-        chip.classList.add("active");
-        selectedFormat = chip.dataset.format;
-        renderMenu();
-      });
-    });
-
+    createStars();
     renderMenu();
   </script>
 </body>
